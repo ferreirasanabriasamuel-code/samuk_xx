@@ -7,11 +7,13 @@ import { site } from "@/config/site";
 /**
  * Tipografía única del sitio: Archivo (grotesca editorial).
  * Un solo peso variable para todo — la jerarquía sale del tamaño,
- * no de cambiar de fuente.
+ * no de cambiar de fuente. Se carga también la cursiva de Archivo
+ * para la marquesina y el manifiesto (misma familia, otra cara).
  */
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +33,7 @@ export const viewport: Viewport = {
  * Respetar la preferencia del sistema hasta que el usuario
  * elija manualmente (guardada en localStorage).
  */
-const themeInit = `(function(){try{var s=localStorage.getItem("theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var c=document.documentElement.classList;d?c.add("dark"):c.remove("dark");}catch(e){}})();`;
+const themeInit = `(function(){try{var s=localStorage.getItem("theme");var d=s?"dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var c=document.documentElement.classList;d?c.add("dark"):c.remove("dark");}catch(e){}})();`;
 
 export default function RootLayout({
   children,

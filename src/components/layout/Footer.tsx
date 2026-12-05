@@ -71,6 +71,11 @@ export function Footer() {
                 {site.contact.email}
               </a>
             </li>
+            <li>
+              <a href={site.contact.phoneHref} className="u-label link-draw">
+                {site.contact.phone}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Hero } from "@/components/sections/Hero";
 import { Marquee } from "@/components/sections/Marquee";
 import { Catalog } from "@/components/sections/Catalog";
@@ -27,6 +28,9 @@ export default function Home() {
       </main>
 
       <Footer />
+
+      {/* Chat directo por WhatsApp, flotante en la esquina inferior derecha */}
+      <WhatsAppButton />
     </>
   );
 }
