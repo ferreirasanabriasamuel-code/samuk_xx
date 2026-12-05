@@ -157,6 +157,31 @@ body {
   transform: translateY(1px);
 }
 
+/* ── Botón flotante de WhatsApp (esquina inferior derecha) ────────── */
+.wa-btn {
+  position: fixed;
+  right: clamp(20px, 4vw, 32px);
+  bottom: clamp(20px, 4vw, 32px);
+  z-index: 30; /* bajo el menú móvil (z-40) y la cabecera (z-50) */
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--ink);
+  color: var(--canvas);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.wa-btn:hover {
+  transform: translateY(-3px); /* mismo "paso" que el resto de botones */
+}
+
+.wa-btn:active {
+  transform: translateY(0);
+}
+
 /* ── Subrayados que se dibujan ────────────────────────────────────── */
 .link-draw {
   position: relative;
@@ -363,6 +388,7 @@ body {
   }
 
   .btn,
+  .wa-btn,
   .tile,
   .tile-media .tee,
   .link-draw::after {

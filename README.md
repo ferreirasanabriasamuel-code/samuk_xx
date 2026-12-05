@@ -29,7 +29,8 @@ para rellenar con la marca y los productos reales.
 │       ├── layout/
 │       │   ├── Header.tsx         → cabecera: menú + marca al centro + utilidades
 │       │   ├── ThemeToggle.tsx    → botón claro/oscuro
-│       │   └── Footer.tsx         → pie con columnas y marca en grande
+│       │   ├── Footer.tsx         → pie con columnas y marca en grande
+│       │   └── WhatsAppButton.tsx → botón flotante de WhatsApp (abajo a la derecha)
 │       ├── sections/
 │       │   ├── Hero.tsx           → primera pantalla con la marca gigante
 │       │   ├── Marquee.tsx        → cinta de texto en movimiento
@@ -60,11 +61,13 @@ Edita `src/data/products.ts`. Cada producto es un objeto:
 
 ```ts
 { id: "010", name: "Básica — gris jaspeado", category: "basica",
-  price: "€ 21,00", sizes: ["S", "M", "L"], tone: "blanca" }
+  price: "Gs. 65.000", sizes: ["P", "M", "L", "XL", "XXL", "XXXL"], tone: "blanca" }
 ```
 
+Los precios van en **guaraníes paraguayos** (formato manual `Gs. NN.NNN`).
 La cuadrícula crece sola (2 por fila en móvil, 3 en escritorio) y los
-filtros se generan desde `categories`.
+filtros se generan desde `categories` (Kids · Básicas · Oversize · Estampadas;
+la camiseta personalizada se gestiona por contacto, no como categoría).
 
 ### Fotos reales
 
