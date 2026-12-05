@@ -1,0 +1,96 @@
+/**
+ * Pie de página: cuatro columnas de mayúsculas, fila social centrada
+ * y el nombre de la marca en grande como cierre.
+ *
+ * Los enlaces sin destino real (guía de tallas, legal…) apuntan a "#"
+ * y están pendientes de páginas — marca el hueco para tus secciones.
+ */
+
+import { site } from "@/config/site";
+
+const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "Tienda",
+    links: [
+      { label: "Catálogo", href: "#catalogo" },
+      { label: "Personalización", href: "#personalizacion" },
+      { label: "Contacto", href: "#contacto" },
+    ],
+  },
+  {
+    title: "Ayuda",
+    links: [
+      { label: "Guía de tallas", href: "#" }, // ← hueco: página pendiente
+      { label: "Envíos y devoluciones", href: "#" },
+      { label: "Cuidado de la prenda", href: "#" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Aviso legal", href: "#" }, // ← hueco: página pendiente
+      { label: "Privacidad", href: "#" },
+      { label: "Cookies", href: "#" },
+    ],
+  },
+];
+
+export function Footer() {
+  return (
+    <footer className="border-t border-hairline">
+      {/* Columnas */}
+      <div className="wrap grid gap-12 py-16 sm:grid-cols-2 md:grid-cols-4">
+        {COLUMNS.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <p className="u-strong">{col.title}</p>
+            <ul className="mt-5 space-y-5">
+              {col.links.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} className="u-label link-draw">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        {/* Columna de contacto */}
+        <div>
+          <p className="u-strong">Síguenos</p>
+          <ul className="mt-5 space-y-5">
+            {site.contact.social.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} className="u-label link-draw">
+                  {s.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={`mailto:${site.contact.email}`} className="u-label link-draw">
+                {site.contact.email}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Cierre: la marca en grande */}
+      <div className="border-t border-hairline">
+        <p className="u-display wrap py-10 text-center text-[clamp(3rem,10vw,9rem)] leading-none">
+          {site.brandName}
+        </p>
+      </div>
+
+      {/* Línea final */}
+      <div className="border-t border-hairline">
+        <div className="wrap flex flex-col items-center justify-between gap-3 py-6 sm:flex-row">
+          <p className="u-micro text-muted">
+            © {new Date().getFullYear()} {site.brandName} — {site.footer.note}
+          </p>
+          <p className="u-micro text-muted">Blanco y negro · {site.claim}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

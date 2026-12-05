@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import Script from "next/script";
+import "./globals.css";
+import { site } from "@/config/site";
+
+/**
+ * Tipografía única del sitio: Archivo (grotesca editorial).
+ * Un solo peso variable para todo — la jerarquía sale del tamaño,
+ * no de cambiar de fuente.
+ */
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: `${site.brandName} — Camisetas personalizadas`,
+  description: site.claim,
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+};
+
+/**
+ * Anti-flash del tema: se ejecuta antes del primer pintado.
+ * Respetar la preferencia del sistema hasta que el usuario
+ * elija manualmente (guardada en localStorage).
+ */
+const themeInit = `(function(){try{var s=localStorage.getItem("theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var c=document.documentElement.classList;d?c.add("dark"):c.remove("dark");}catch(e){}})();`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="es" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col bg-canvas text-ink">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInit}
+        </Script>
+        {children}
+      </body>
+    </html>
+  );
+}

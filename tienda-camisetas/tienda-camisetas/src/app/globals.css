@@ -1,0 +1,371 @@
+@import "tailwindcss";
+
+/* ── Modo claro/oscuro por clase (.dark en <html>) ───────────────── */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tokens duales: blanco (claro) / negro (oscuro) ─────────────────
+   Todo el sitio usa solo dos caras intercambiadas: canvas e ink.
+   El packshot es el único tono intermedio (azulejo de producto).   */
+:root {
+  --canvas: #ffffff; /* fondo de página          */
+  --ink: #000000; /* tinta: texto y botones   */
+  --packshot: #f4f4f2; /* azulejo de producto      */
+  --muted: #6f6f6f; /* texto secundario         */
+  --hairline: #e4e4e2; /* líneas finas             */
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #000000;
+  --ink: #ffffff;
+  --packshot: #131313;
+  --muted: #a3a3a3;
+  --hairline: #232323;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-packshot: var(--packshot);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+/* ── Contenedor: mismo ancho y bordes iguales a izquierda/derecha ── */
+.wrap {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+/* ── Micro-tipografía de catálogo (mayúsculas siempre) ────────────── */
+.u-label {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.u-strong {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.u-micro {
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Momento tipográfico: el nombre de la marca, enorme. */
+.u-display {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+  font-size: clamp(4rem, 13vw, 13rem);
+}
+
+/* Frase del manifiesto. */
+.u-statement {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  font-size: clamp(2rem, 5.2vw, 4.25rem);
+}
+
+.u-body {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+/* ── Botones: rectángulo plano, sin radio, con "paso" al hover ────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 14px 28px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--canvas);
+  border: 1px solid var(--ink);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px); /* paso */
+}
+
+.btn-primary:active {
+  transform: translateY(1px); /* presión */
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.btn-ghost:active {
+  transform: translateY(1px);
+}
+
+/* ── Subrayados que se dibujan ────────────────────────────────────── */
+.link-draw {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ── Campos de formulario: solo subrayado, sin caja ───────────────── */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 12px 0;
+  min-height: 44px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+.field:focus {
+  outline: none;
+  box-shadow: inset 0 -2px 0 0 var(--ink);
+}
+
+/* ── Ficha de producto ────────────────────────────────────────────── */
+.tile {
+  transition: transform 0.25s ease;
+}
+
+.tile:hover {
+  transform: translateY(-2px); /* la ficha se levanta */
+}
+
+.tile-media {
+  aspect-ratio: 4 / 5;
+  background: var(--packshot);
+  overflow: hidden;
+}
+
+.tile-media .tee {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tile:hover .tile-media .tee {
+  transform: scale(1.03); /* la camiseta respira dentro del marco */
+}
+
+/* ── Camiseta placeholder ─────────────────────────────────────────── */
+.tee-body {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.tee--blanca .tee-body {
+  fill: #ffffff;
+}
+
+.tee--negra .tee-body {
+  fill: #0d0d0d;
+}
+
+/* En oscuro la camiseta negra levanta ligeramente el relleno
+   para no fundirse con el azulejo (#131313). */
+.dark .tee--negra .tee-body {
+  fill: #1f1f1f;
+}
+
+.tee--trazo .tee-body {
+  fill: none;
+}
+
+/* Cuadrado de estampado: siempre el color contrario a la camiseta
+   (negro sobre camiseta blanca, blanco sobre camiseta negra). */
+.tee--blanca .tee-mark {
+  fill: #000000;
+}
+
+.tee--negra .tee-mark {
+  fill: #ffffff;
+}
+
+.tee--trazo .tee-mark {
+  fill: var(--ink);
+}
+
+/* ── Marquesina (frase en movimiento) ─────────────────────────────── */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Entrada del hero: una sola vez, al cargar ────────────────────── */
+.enter {
+  opacity: 0;
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Enlace de salto (accesibilidad) ──────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  transform: translateY(-100%);
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 12px 20px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ── Foco visible en todo el sitio ───────────────────────────────── */
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ── Menú móvil a pantalla completa ───────────────────────────────── */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* por debajo de la cabecera (z-50): el botón de cierre queda accesible */
+  background: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  padding: 96px clamp(20px, 6vw, 40px) 40px;
+}
+
+.mobile-menu[hidden] {
+  display: none;
+}
+
+/* ── Movimiento reducido ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .enter {
+    animation: none;
+    opacity: 1;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  .btn,
+  .tile,
+  .tile-media .tee,
+  .link-draw::after {
+    transition: none;
+  }
+}

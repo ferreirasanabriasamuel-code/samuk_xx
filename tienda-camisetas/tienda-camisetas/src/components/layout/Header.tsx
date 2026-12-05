@@ -1,0 +1,108 @@
+"use client";
+
+/**
+ * Cabecera: enlaces a la izquierda, LA MARCA al centro, utilidades a la
+ * derecha. La marca sale de src/config/site.ts — cuando decidas el nombre,
+ * cámbialo ahí y este header se actualiza solo.
+ *
+ * Estructura pendiente de conectar:
+ *   · el botón del carrito (hoy es solo el hueco con contador a 0)
+ *   · los enlaces del menú apuntan a secciones de esta misma página
+ */
+
+import { useEffect, useState } from "react";
+import { site } from "@/config/site";
+import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+
+const NAV = [
+  { label: "Catálogo", href: "#catalogo" },
+  { label: "Personalización", href: "#personalizacion" },
+  { label: "Contacto", href: "#contacto" },
+];
+
+export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Cerrar con Escape y bloquear el scroll del fondo con el menú abierto.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 border-b border-hairline bg-canvas">
+        <div className="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center">
+          {/* Izquierda: navegación */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+            {NAV.map((item) => (
+              <a key={item.href} href={item.href} className="u-label link-draw px-3 py-2">
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Botón de menú (solo móvil) */}
+          <button
+            type="button"
+            className="grid size-11 place-items-center md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            aria-label={menuOpen ? "Cerrar el menú" : "Abrir el menú"}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+
+          {/* Centro: EL NOMBRE DE LA MARCA (pendiente) */}
+          <a href="#inicio" className="u-strong px-2 text-center text-[13px] tracking-[0.12em]">
+            {site.brandName}
+          </a>
+
+          {/* Derecha: utilidades */}
+          <div className="flex items-center justify-end gap-2">
+            {/* HUECO del carrito — conecta aquí tu carrito real */}
+            <button
+              type="button"
+              className="hidden items-center gap-2 border border-hairline px-4 py-[13px] transition-colors hover:border-ink sm:flex"
+              aria-label="Carrito — 0 artículos"
+            >
+              <BagIcon />
+              <span className="u-label">0</span>
+            </button>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* Menú móvil a pantalla completa */}
+      <div id="menu-movil" className="mobile-menu md:hidden" hidden={!menuOpen}>
+        <nav aria-label="Menú móvil" className="flex flex-col gap-2">
+          {NAV.map((item, i) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="border-b border-hairline py-5 text-3xl font-extrabold uppercase tracking-tight"
+              onClick={() => setMenuOpen(false)}
+              style={{ marginTop: i === 0 ? "1.25rem" : undefined }}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <p className="u-micro mt-auto text-muted">{site.claim}</p>
+      </div>
+    </>
+  );
+}

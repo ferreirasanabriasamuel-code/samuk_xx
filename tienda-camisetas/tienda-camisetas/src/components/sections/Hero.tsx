@@ -1,0 +1,52 @@
+/**
+ * Primera pantalla: la marca en tamaño gigante.
+ * El nombre sale de site.brandName — es EL hueco reservado para la marca.
+ * Entra una sola vez al cargar (animación .enter escalonada).
+ */
+
+import { site } from "@/config/site";
+
+export function Hero() {
+  return (
+    <section id="inicio" className="wrap flex min-h-[92vh] flex-col justify-center py-24">
+      <div className="text-center">
+        <p className="u-micro enter text-muted" style={{ animationDelay: "0ms" }}>
+          {site.hero.eyebrow}
+        </p>
+
+        {/* EL NOMBRE DE LA MARCA — espacio reservado */}
+        <h1 className="u-display mt-8 enter" style={{ animationDelay: "90ms" }}>
+          {site.brandName}
+        </h1>
+
+        <p className="u-body mx-auto mt-8 max-w-md enter" style={{ animationDelay: "180ms" }}>
+          {site.claim}
+        </p>
+
+        <div
+          className="mt-10 flex flex-col items-center justify-center gap-3 enter sm:flex-row sm:gap-4"
+          style={{ animationDelay: "270ms" }}
+        >
+          <a href="#catalogo" className="btn btn-primary w-full sm:w-auto">
+            {site.hero.primaryCta}
+          </a>
+          <a href="#personalizacion" className="btn btn-ghost w-full sm:w-auto">
+            {site.hero.secondaryCta}
+          </a>
+        </div>
+      </div>
+
+      {/* Tres micro-hechos bajo una línea fina */}
+      <ul
+        className="mt-24 grid grid-cols-1 gap-3 border-t border-hairline pt-5 enter sm:grid-cols-3"
+        style={{ animationDelay: "360ms" }}
+      >
+        {site.hero.facts.map((fact) => (
+          <li key={fact} className="u-micro text-muted">
+            {fact}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
