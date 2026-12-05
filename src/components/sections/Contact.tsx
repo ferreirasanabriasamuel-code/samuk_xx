@@ -20,10 +20,16 @@ export function Contact() {
             {site.contact.title}
           </h2>
           <p className="u-body mt-5 max-w-sm text-muted">{site.contact.intro}</p>
-          <a href={`mailto:${site.contact.email}`} className="u-label link-draw mt-8 inline-block">
-            {site.contact.email}
-          </a>
-          <ul className="mt-6 flex gap-6">
+          {/* Correo y teléfono de contacto */}
+          <div className="mt-8 flex flex-col items-start gap-3">
+            <a href={`mailto:${site.contact.email}`} className="u-label link-draw">
+              {site.contact.email}
+            </a>
+            <a href={site.contact.phoneHref} className="u-label link-draw">
+              {site.contact.phone}
+            </a>
+          </div>
+          <ul className="mt-6 flex flex-wrap gap-6">
             {site.contact.social.map((s) => (
               <li key={s.label}>
                 <a href={s.href} className="u-label link-draw text-muted">
@@ -57,7 +63,6 @@ export function Contact() {
               {site.contact.newsletterCta}
             </button>
           </form>
-          <p className="u-micro mt-6 text-muted">Sin spam. Un envío al mes.</p>
         </div>
       </div>
     </section>

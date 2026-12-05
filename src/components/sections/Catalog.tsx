@@ -7,7 +7,7 @@
  * poner los tuyos. El filtro por categorías funciona de verdad.
  *
  * Cuando existan fichas de producto, convierte cada <article> en un
- * <Link href={\`/producto/${p.id}\`}> — está señalado abajo.
+ * <Link href={`/producto/${p.id}`}> — está señalado abajo.
  */
 
 import { useState } from "react";
@@ -23,9 +23,7 @@ export function Catalog() {
     <section id="catalogo" className="wrap scroll-mt-20 py-24 md:py-36">
       {/* Título de sección centrado, estilo catálogo impreso */}
       <header className="text-center">
-        <p className="u-micro text-muted">
-          Catálogo — {filtered.length} {filtered.length === 1 ? "referencia" : "referencias"}
-        </p>
+        <p className="u-micro text-muted">Catálogo</p>
         <h2 className="u-strong mt-2 text-[13px] tracking-[0.14em]">Todos los modelos</h2>
       </header>
 

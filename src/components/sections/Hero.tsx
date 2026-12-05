@@ -42,7 +42,7 @@ export function Hero() {
         style={{ animationDelay: "360ms" }}
       >
         {site.hero.facts.map((fact) => (
-          <li key={fact} className="u-micro text-muted">
+          <li key={fact} className="u-micro text-center text-muted">
             {fact}
           </li>
         ))}

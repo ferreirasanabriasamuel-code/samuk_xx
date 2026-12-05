@@ -2,9 +2,12 @@
  * ─────────────────────────────────────────────────────────────────────
  *  CATÁLOGO — DATOS DE EJEMPLO
  *
- *  Estas 8 referencias son MUESTRAS para ver la estructura funcionando.
- *  Sustitúyelas por tus productos reales: la cuadrícula crece sola
- *  (2 por fila en móvil, 3 en escritorio).
+ *  Estas 8 referencias son MUESTRAS para ver la estructura funcionando
+ *  (los precios en guaraníes son orientativos: sustitúyelos por los
+ *  tuyos). La cuadrícula crece sola (2 por fila en móvil, 3 en escritorio).
+ *
+ *  Las camisetas personalizadas NO figuran como categoría del catálogo:
+ *  se gestionan por contacto (WhatsApp, teléfono o correo).
  *
  *  Cada producto dibuja una camiseta placeholder con el `tone` indicado.
  *  Cuando tengas fotos reales, sustituye el placeholder del componente
@@ -14,7 +17,7 @@
  */
 
 /** Categorías del catálogo. Añade o renombra las que necesites. */
-export type CategoryId = "basica" | "oversize" | "estampada" | "personalizada";
+export type CategoryId = "kids" | "basica" | "oversize" | "estampada";
 
 export type Product = {
   /** Referencia interna, se muestra como código. */
@@ -22,7 +25,7 @@ export type Product = {
   /** Nombre visible de la ficha. */
   name: string;
   category: CategoryId;
-  /** Precio formateado a mano ("€ 19,00"). */
+  /** Precio en guaraníes paraguayos, formateado a mano ("Gs. 65.000"). */
   price: string;
   /** Tallas disponibles. */
   sizes: string[];
@@ -40,20 +43,23 @@ export type Product = {
 /** Chips de filtro. "todas" muestra el catálogo completo. */
 export const categories: { id: CategoryId | "todas"; label: string }[] = [
   { id: "todas", label: "Todos" },
+  { id: "kids", label: "Kids" },
   { id: "basica", label: "Básicas" },
   { id: "oversize", label: "Oversize" },
   { id: "estampada", label: "Estampadas" },
-  { id: "personalizada", label: "Personalizadas" },
 ];
 
 export const products: Product[] = [
-  { id: "001", name: "Básica — blanca", category: "basica", price: "€ 19,00", sizes: ["S", "M", "L", "XL"], tone: "blanca" },
-  { id: "002", name: "Básica — negra", category: "basica", price: "€ 19,00", sizes: ["S", "M", "L", "XL"], tone: "negra" },
-  { id: "003", name: "Oversize — blanca", category: "oversize", price: "€ 24,00", sizes: ["M", "L", "XL"], tone: "blanca" },
-  { id: "004", name: "Oversize — negra", category: "oversize", price: "€ 24,00", sizes: ["M", "L", "XL"], tone: "negra" },
-  { id: "005", name: "Estampada — trazo", category: "estampada", price: "€ 29,00", sizes: ["S", "M", "L", "XL"], tone: "trazo", print: true },
-  { id: "006", name: "Estampada — blanca", category: "estampada", price: "€ 29,00", sizes: ["S", "M", "L"], tone: "blanca", print: true },
-  { id: "007", name: "Personalizada — base", category: "personalizada", price: "€ 34,00", sizes: ["S", "M", "L", "XL"], tone: "trazo" },
-  { id: "008", name: "Personalizada — base negra", category: "personalizada", price: "€ 34,00", sizes: ["M", "L", "XL"], tone: "negra" },
-  { id: "009", name: "Personalizada — oversize", category: "personalizada", price: "€ 36,00", sizes: ["L", "XL", "XXL"], tone: "blanca" },
+  // Kids — tallas del 6 al 16
+  { id: "001", name: "Kids — blanca", category: "kids", price: "Gs. 55.000", sizes: ["6", "8", "10", "12", "14", "16"], tone: "blanca" },
+  { id: "002", name: "Kids — negra", category: "kids", price: "Gs. 55.000", sizes: ["6", "8", "10", "12", "14", "16"], tone: "negra" },
+  // Básicas — de la P a la XXXL
+  { id: "003", name: "Básica — blanca", category: "basica", price: "Gs. 65.000", sizes: ["P", "M", "L", "XL", "XXL", "XXXL"], tone: "blanca" },
+  { id: "004", name: "Básica — negra", category: "basica", price: "Gs. 65.000", sizes: ["P", "M", "L", "XL", "XXL", "XXXL"], tone: "negra" },
+  // Oversize
+  { id: "005", name: "Oversize — blanca", category: "oversize", price: "Gs. 85.000", sizes: ["M", "L", "XL", "XXL"], tone: "blanca" },
+  { id: "006", name: "Oversize — negra", category: "oversize", price: "Gs. 85.000", sizes: ["M", "L", "XL", "XXL"], tone: "negra" },
+  // Estampadas
+  { id: "007", name: "Estampada — blanca", category: "estampada", price: "Gs. 95.000", sizes: ["P", "M", "L", "XL", "XXL"], tone: "blanca", print: true },
+  { id: "008", name: "Estampada — trazo", category: "estampada", price: "Gs. 95.000", sizes: ["P", "M", "L", "XL", "XXL"], tone: "trazo", print: true },
 ];

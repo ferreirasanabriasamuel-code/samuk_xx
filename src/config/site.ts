@@ -21,7 +21,7 @@ export const site = {
     primaryCta: "Ver catálogo",
     secondaryCta: "Cómo se personaliza",
     /** Tres micro-líneas de hechos bajo la llamada a la acción. */
-    facts: ["Hechas por encargo", "Tiradas desde una unidad", "Tu diseño, nuestra base"],
+    facts: ["Hechas por encargo", "Desde una unidad", "Tu diseño, nuestra base"],
   },
 
   /** Sección de personalización (los tres pasos). */
@@ -31,17 +31,17 @@ export const site = {
       {
         number: "01",
         title: "La base",
-        body: "Elige el modelo, la talla y el color de la camiseta sobre la que vas a trabajar.",
+        body: "Elige el modelo, la talla y el color de la camiseta sobre la que vas a querer personalizar.",
       },
       {
         number: "02",
         title: "El diseño",
-        body: "Sube tu arte, tu idea o tu logotipo. Lo preparamos a la medida exacta del estampado.",
+        body: "Haznos saber tu idea o diseño. Lo preparamos a la medida exacta del estampado.",
       },
       {
         number: "03",
-        title: "La tirada",
-        body: "Producimos desde una sola unidad. Aprueba la prueba y cerramos el pedido.",
+        title: "Producción",
+        body: "Producimos desde una unidad. Aprueba el pedido y empezamos la producción.",
       },
     ],
     cta: "Empezar una personalización",
@@ -50,7 +50,7 @@ export const site = {
   /** Sección manifiesto — la frase grande invertida. */
   manifesto: {
     part1: "El diseño es",
-    highlight: "tuyo",
+    highlight: "tuyo", // va en cursiva dentro del marco invertido
     part2: "La camiseta, nuestra.",
   },
 
@@ -58,12 +58,20 @@ export const site = {
   contact: {
     eyebrow: "Contacto",
     title: "Hablemos",
-    intro: "Para tiradas por encargo, colaboraciones y preguntas de producción.",
-    email: "hola@tumarca.example", // ← reemplaza por tu email real
+    intro: "Para pedidos desde una unidad, personalizaciones y consultas: estamos a su disposición.",
+    email: "tumarca@gmail.com",
+    /** Teléfono visible y enlace de llamada directa. */
+    phone: "+595 991 458 776",
+    phoneHref: "tel:+595991458776",
+    /** Chat directo de WhatsApp — botón flotante y enlace en redes. */
+    whatsapp: {
+      number: "+595 991 458 776",
+      href: "https://wa.me/595991458776?text=Hola%2C%20quiero%20consultar%20por%20una%20camiseta",
+    },
     social: [
-      { label: "Instagram", href: "#" }, // ← enlaces de redes pendientes
-      { label: "Behance", href: "#" },
-      { label: "TikTok", href: "#" },
+      { label: "Instagram", href: "#" }, // ← enlace pendiente
+      { label: "TikTok", href: "#" }, // ← enlace pendiente
+      { label: "WhatsApp", href: "https://wa.me/595991458776" },
     ],
     newsletterLabel: "Novedades del catálogo, una vez al mes.",
     newsletterPlaceholder: "TU@EMAIL.COM",
