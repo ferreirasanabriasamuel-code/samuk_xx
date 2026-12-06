@@ -5,7 +5,9 @@ de camisetas personalizadas. Modo claro/oscuro, una sola página, todo listo
 para rellenar con la marca y los productos reales.
 
 - **Stack**: Next.js 16 + TypeScript + Tailwind CSS 4 (exportación estática)
-- **Estética**: blanco y negro estricto, mayúsculas, esquinas rectas, tipografía Archivo
+- **Estética**: blanco y negro estricto, mayúsculas, esquinas rectas, tipografía
+  Archivo + acento caligráfico (Ms Madi de Google Fonts, sustituible por
+  Brittany Signature — ver abajo «Tipografías»)
 - **Publicación**: lista para GitHub Pages mediante GitHub Actions
 
 ---
@@ -43,7 +45,22 @@ para rellenar con la marca y los productos reales.
 │           └── icons.tsx          → iconos de línea (sol, luna, bolsa, menú…)
 ```
 
-## 2. Poner el nombre de la marca (1 minuto)
+## 2. Tipografías
+
+- **Archivo** (base): grotesca editorial, se carga vía `next/font` en
+  `src/app/layout.tsx`.
+- **Acento caligráfico** (`u-script` en `globals.css`): la ceja del hero
+  («Catálogo de Referencia»), el título «Personalización», las frases alternas
+  de la cinta y el «tuyo» del manifiesto. Hoy usa **Ms Madi** (Google Fonts,
+  libre incluso para uso comercial).
+- **Brittany Signature**: es de pago para uso comercial (licencia «personal
+  use» en su versión gratuita), así que no viene incluida. Si compras la
+  licencia: sube los `.woff2` a `public/fonts/`, añade un `@font-face`
+  `font-family: "Brittany Signature"` en `globals.css` apuntando a ellos
+  (o pídeme y lo hago) y el acento pasará a usarla automáticamente en todo
+  el sitio — la pila ya la mira por delante de Ms Madi.
+
+## 3. Poner el nombre de la marca (1 minuto)
 
 Abre `src/config/site.ts` y cambia:
 
@@ -55,7 +72,7 @@ Se propaga solo a la cabecera, al hero gigante, al pie de página y al título
 de la pestaña del navegador. Ese archivo también contiene todos los textos
 del sitio (hero, pasos, manifiesto, contacto) comentados en español.
 
-## 3. Añadir productos
+## 4. Añadir productos
 
 Edita `src/data/products.ts`. Cada producto es un objeto:
 
@@ -80,7 +97,7 @@ Cuando tengas las fotos: ponlas en `public/products/` y en
 
 (hay un comentario en el código señalando el punto exacto).
 
-## 4. Colores del tema
+## 5. Colores del tema
 
 Todo el dualismo claro/oscuro vive al inicio de `src/app/globals.css`:
 
@@ -94,7 +111,7 @@ Todo el dualismo claro/oscuro vive al inicio de `src/app/globals.css`:
 
 Regla de oro del diseño: **no añadir ningún color más**. Ver `DESIGN.md`.
 
-## 5. Desarrollo en local
+## 6. Desarrollo en local
 
 ```bash
 npm install
@@ -102,7 +119,7 @@ npm run dev        # http://localhost:3000
 npm run build      # genera la web estática en out/
 ```
 
-## 6. Publicar en GitHub Pages
+## 7. Publicar en GitHub Pages
 
 El workflow `.github/workflows/deploy.yml` construye y publica el sitio
 automáticamente en cada push a `main`.
@@ -117,7 +134,7 @@ Activación (una sola vez):
 El `basePath` se calcula solo según el nombre del repositorio; si el repo
 se llama `<usuario>.github.io` (raíz del dominio) también funciona sin cambios.
 
-## 7. Pendientes marcados en el código (huecos reservados)
+## 8. Pendientes marcados en el código (huecos reservados)
 
 - Carrito: botón decorativo con contador 0 en el header (`Header.tsx`)
 - Newsletter: formulario visual, sin envío real (`Contact.tsx` — `TODO`)

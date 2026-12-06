@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Tokens duales: blanco (claro) / negro (oscuro) ─────────────────
-   Todo el sitio usa solo dos caras intercambiadas: canvas e ink.
+   Todo el sitio usa solo dos caras intercambiables: canvas e ink.
    El packshot es el único tono intermedio (azulejo de producto).   */
 :root {
   --canvas: #ffffff; /* fondo de página          */
@@ -12,6 +12,11 @@
   --packshot: #f4f4f2; /* azulejo de producto      */
   --muted: #6f6f6f; /* texto secundario         */
   --hairline: #e4e4e2; /* líneas finas             */
+  /* Acento caligráfico del sitio: se busca primero «Brittany Signature»
+     (si algún día se suben a public/fonts/ los .woff2 con su licencia)
+     y si no se encuentra, se cae en Ms Madi (Google Fonts, libre).
+     La pila la define next/font — ver src/app/layout.tsx. */
+  --font-script: "Brittany Signature", var(--font-madi), cursive;
   color-scheme: light;
 }
 
@@ -75,6 +80,15 @@ body {
   font-weight: 700;
 }
 
+/* Título de sección agrandado (20px). Va SIEMPRE acompañado de
+   `u-strong`. Las utilidades de Tailwind (text-[20px]) no sirven aquí:
+   u-strong es CSS sin capa y les gana en la cascada. */
+.u-strong-title {
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+}
+
 .u-micro {
   font-size: 10px;
   line-height: 14px;
@@ -104,6 +118,16 @@ body {
 .u-body {
   font-size: 15px;
   line-height: 24px;
+}
+
+/* ── Acento caligráfico del sitio (script, sin mayúsculas) ──────────
+   Se usa en la ceja del hero, en el título de Personalización, en las
+   frases alternas de la cinta y en el «tuyo» del manifiesto. */
+.u-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* ── Botones: rectángulo plano, sin radio, con "paso" al hover ────── */
@@ -170,6 +194,7 @@ body {
   background: var(--ink);
   color: var(--canvas);
   border: 1px solid var(--ink);
+  border-radius: 16px; /* cuadrado con bordes redondeados */
   cursor: pointer;
   transition: transform 0.18s ease;
 }
@@ -294,6 +319,17 @@ body {
 }
 
 /* ── Marquesina (frase en movimiento) ─────────────────────────────── */
+/* Las frases alternas de la cinta van en el acento script — caligrafía
+   de verdad, no cursiva sintética. */
+.marquee-script {
+  font-family: var(--font-script);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
 .marquee {
   overflow: hidden;
 }
