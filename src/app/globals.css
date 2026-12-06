@@ -97,6 +97,13 @@ body {
   font-weight: 500;
 }
 
+/* Variante un punto más grande de u-micro, para los hechos del hero:
+   misma tipografía (mayúsculas, tracking), solo escala arriba. */
+.u-micro--lg {
+  font-size: 14px;
+  line-height: 22px;
+}
+
 /* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
   font-weight: 800;
