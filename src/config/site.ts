@@ -13,11 +13,13 @@ export const site = {
   brandName: "TU MARCA",
 
   /** Frase corta de posicionamiento (hero y meta description). */
-  claim: "Camisetas personalizadas, hechas por encargo.",
+  claim: "Camisetas personalizadas, hechas por encargo",
 
   /** Sección superior (primera pantalla). */
   hero: {
-    eyebrow: "Estudio de camisetas — Catálogo 01",
+    /** Ceja del hero — se pinta en el acento caligráfico del sitio
+        (Ms Madi / Brittany Signature, ver globals.css .u-script). */
+    eyebrow: "Catálogo de Referencia",
     primaryCta: "Ver catálogo",
     secondaryCta: "Cómo se personaliza",
     /** Tres micro-líneas de hechos bajo la llamada a la acción. */
@@ -50,7 +52,7 @@ export const site = {
   /** Sección manifiesto — la frase grande invertida. */
   manifesto: {
     part1: "El diseño es",
-    highlight: "tuyo", // va en cursiva dentro del marco invertido
+    highlight: "tuyo", // va en el acento script dentro del marco invertido
     part2: "La camiseta, nuestra.",
   },
 

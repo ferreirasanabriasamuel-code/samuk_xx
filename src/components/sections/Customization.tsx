@@ -10,8 +10,11 @@ export function Customization() {
     <section id="personalizacion" className="scroll-mt-20 border-t border-hairline">
       <div className="wrap py-24 md:py-36">
         <header className="text-center">
-          <p className="u-micro text-muted">{site.customization.eyebrow}</p>
-          <h2 className="u-strong mt-2 text-[13px] tracking-[0.14em]">Cómo se personaliza</h2>
+          {/* Título en acento caligráfico (Ms Madi / Brittany Signature) */}
+          <p className="u-script text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] text-muted">
+            {site.customization.eyebrow}
+          </p>
+          <h2 className="u-strong u-strong-title mt-2">Cómo se personaliza</h2>
         </header>
 
         <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-16">

@@ -10,7 +10,11 @@ export function Hero() {
   return (
     <section id="inicio" className="wrap flex min-h-[92vh] flex-col justify-center py-24">
       <div className="text-center">
-        <p className="u-micro enter text-muted" style={{ animationDelay: "0ms" }}>
+        {/* Ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
+        <p
+          className="u-script enter text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted"
+          style={{ animationDelay: "0ms" }}
+        >
           {site.hero.eyebrow}
         </p>
 
@@ -36,9 +40,9 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Tres micro-hechos bajo una línea fina */}
+      {/* Tres micro-hechos apilados y centrados bajo una línea fina */}
       <ul
-        className="mt-24 grid grid-cols-1 gap-3 border-t border-hairline pt-5 enter sm:grid-cols-3"
+        className="mt-24 flex flex-col items-center gap-3 border-t border-hairline pt-5 enter"
         style={{ animationDelay: "360ms" }}
       >
         {site.hero.facts.map((fact) => (

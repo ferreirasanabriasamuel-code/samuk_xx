@@ -24,7 +24,7 @@ export function Catalog() {
       {/* Título de sección centrado, estilo catálogo impreso */}
       <header className="text-center">
         <p className="u-micro text-muted">Catálogo</p>
-        <h2 className="u-strong mt-2 text-[13px] tracking-[0.14em]">Todos los modelos</h2>
+        <h2 className="u-strong u-strong-title mt-2">Todos los modelos</h2>
       </header>
 
       {/* Filtros por categoría */}
@@ -76,6 +76,9 @@ export function Catalog() {
           </article>
         ))}
       </div>
+
+      {/* Nota de tallas: los números de las fichas son talles */}
+      <p className="u-micro mt-12 text-center text-muted">Los números corresponden a los talles</p>
     </section>
   );
 }

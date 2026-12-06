@@ -1,19 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
 
 /**
- * Tipografía única del sitio: Archivo (grotesca editorial).
+ * Tipografía base del sitio: Archivo (grotesca editorial).
  * Un solo peso variable para todo — la jerarquía sale del tamaño,
- * no de cambiar de fuente. Se carga también la cursiva de Archivo
- * para la marquesina y el manifiesto (misma familia, otra cara).
+ * no de cambiar de fuente.
+ *
+ * Acento caligráfico: Ms Madi (script, Google Fonts) para la ceja del
+ * hero, el título de Personalización, la cinta y el «tuyo» del manifiesto.
+ * La pila de fuentes mira primero a «Brittany Signature»: si algún día se
+ * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
+ * acento pasará a usarlos automáticamente en todo el sitio.
  */
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   style: ["normal", "italic"],
+});
+
+const msMadi = Ms_Madi({
+  variable: "--font-madi",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -39,7 +51,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
+    <html
+      lang="es"
+      className={`${archivo.variable} ${msMadi.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInit}
