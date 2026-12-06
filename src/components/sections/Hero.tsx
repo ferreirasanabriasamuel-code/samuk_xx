@@ -40,13 +40,16 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Tres micro-hechos apilados y centrados bajo una línea fina */}
+      {/* Tres hechos apilados, más grandes y centrados, bajo una línea fina */}
       <ul
-        className="mt-24 flex flex-col items-center gap-3 border-t border-hairline pt-5 enter"
+        className="mt-24 flex flex-col items-center justify-center gap-4 border-t border-hairline pt-6 enter"
         style={{ animationDelay: "360ms" }}
       >
         {site.hero.facts.map((fact) => (
-          <li key={fact} className="u-micro text-center text-muted">
+          <li
+            key={fact}
+            className="text-center text-[clamp(1.25rem,2.8vw,1.75rem)] font-medium leading-snug tracking-[0.02em] text-muted"
+          >
             {fact}
           </li>
         ))}

@@ -23,7 +23,8 @@ export function Catalog() {
     <section id="catalogo" className="wrap scroll-mt-20 py-24 md:py-36">
       {/* Título de sección centrado, estilo catálogo impreso */}
       <header className="text-center">
-        <p className="u-micro text-muted">Catálogo</p>
+        {/* Ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
+        <p className="u-script text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted">Catálogo</p>
         <h2 className="u-strong u-strong-title mt-2">Todos los modelos</h2>
       </header>
 
@@ -60,7 +61,7 @@ export function Catalog() {
       <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 md:gap-x-16 md:gap-y-16">
         {filtered.map((p) => (
           // ▸ FUTURO: cuando haya fichas de producto, convierte este
-          //   <article> en <Link> a la ficha y añade el hover de ficha enlazada.
+          //   <article> en un <Link> a la ficha y añade el hover de ficha enlazada.
           <article key={p.id} className="tile">
             <div className="tile-media grid place-items-center p-6">
               <Tshirt tone={p.tone} print={p.print} className="h-auto w-3/4" />

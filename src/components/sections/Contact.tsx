@@ -13,9 +13,11 @@ export function Contact() {
   return (
     <section id="contacto" className="wrap scroll-mt-20 py-24 md:py-36">
       <div className="grid gap-16 md:grid-cols-2">
-        {/* Trato directo */}
+        {/* Trato directo — ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
         <div>
-          <p className="u-micro text-muted">{site.contact.eyebrow}</p>
+          <p className="u-script text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted">
+            {site.contact.eyebrow}
+          </p>
           <h2 className="mt-2 text-4xl font-extrabold uppercase tracking-tight">
             {site.contact.title}
           </h2>
