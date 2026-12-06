@@ -42,11 +42,11 @@ export function Footer() {
       <div className="wrap grid gap-12 py-16 sm:grid-cols-2 md:grid-cols-4">
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <p className="u-strong">{col.title}</p>
+            <p className="u-col-title">{col.title}</p>
             <ul className="mt-5 space-y-5">
               {col.links.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="u-label link-draw">
+                  <a href={link.href} className="u-label link-draw text-muted">
                     {link.label}
                   </a>
                 </li>
@@ -57,22 +57,22 @@ export function Footer() {
 
         {/* Columna de contacto */}
         <div>
-          <p className="u-strong">Síguenos</p>
+          <p className="u-col-title">Síguenos</p>
           <ul className="mt-5 space-y-5">
             {site.contact.social.map((s) => (
               <li key={s.label}>
-                <a href={s.href} className="u-label link-draw">
+                <a href={s.href} className="u-label link-draw text-muted">
                   {s.label}
                 </a>
               </li>
             ))}
             <li>
-              <a href={`mailto:${site.contact.email}`} className="u-label link-draw">
+              <a href={`mailto:${site.contact.email}`} className="u-label link-draw text-muted">
                 {site.contact.email}
               </a>
             </li>
             <li>
-              <a href={site.contact.phoneHref} className="u-label link-draw">
+              <a href={site.contact.phoneHref} className="u-label link-draw text-muted">
                 {site.contact.phone}
               </a>
             </li>

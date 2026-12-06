@@ -80,6 +80,20 @@ body {
   font-weight: 700;
 }
 
+/* Título de columna del pie: se distingue de los enlaces de debajo
+   (u-label) por escala (14px vs 11px), tracking más ancho, color pleno
+   y una línea fina de remate que marca el arranque de cada columna. */
+.u-col-title {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 6px;
+}
+
 /* Título de sección agrandado (20px). Va SIEMPRE acompañado de
    `u-strong`. Las utilidades de Tailwind (text-[20px]) no sirven aquí:
    u-strong es CSS sin capa y les gana en la cascada. */
