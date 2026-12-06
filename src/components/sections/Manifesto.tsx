@@ -12,10 +12,11 @@ export function Manifesto() {
       <div className="wrap py-24 text-center md:py-36">
         <p className="u-statement">
           {site.manifesto.part1}{" "}
-          <span className="u-script mx-2 inline-block bg-canvas px-4 py-3 text-[1.1em] leading-[1.6] text-ink">
+          <span className="u-script inline-block bg-canvas px-[0.3em] py-[0.14em] text-[1.1em] leading-[1.1] text-ink">
             {site.manifesto.highlight}
           </span>
-          . {site.manifesto.part2}
+          <span>. </span>
+          {site.manifesto.part2}
         </p>
       </div>
     </section>
