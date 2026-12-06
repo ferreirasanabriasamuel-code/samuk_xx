@@ -45,7 +45,7 @@ export function Hero() {
          poco más grande (14px). El bloque superior queda centrado en
          el espacio que queda por encima (my-auto en el contenedor). */}
       <ul
-        className="mt-16 flex flex-col items-center justify-center gap-3 border-t border-hairline pt-5 enter"
+        className="mt-16 flex flex-col items-center justify-center gap-3 border-t border-hairline pt-5 enter max-sm:pb-2"
         style={{ animationDelay: "360ms" }}
       >
         {site.hero.facts.map((fact) => (

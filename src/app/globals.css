@@ -220,6 +220,25 @@ body {
   border-radius: 16px; /* cuadrado con bordes redondeados */
   cursor: pointer;
   transition: transform 0.18s ease;
+  /* En pantallas estrechas el bloque de hechos del hero llega hasta el
+     borde derecho; el botón se reduce para no invadirle el aire. */
+}
+
+@media (max-width: 767px) {
+  .wa-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    /* Se aparta del borde para que los hechos del hero (centrados,
+       pero largos en pantallas estrechas) respiren a su derecha. */
+    right: clamp(16px, 5vw, 28px);
+    bottom: clamp(16px, 5vw, 28px);
+  }
+
+  .wa-btn svg {
+    width: 19px;
+    height: 19px;
+  }
 }
 
 .wa-btn:hover {
