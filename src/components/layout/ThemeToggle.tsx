@@ -3,19 +3,20 @@
 /**
  * Conmutador de tema claro/oscuro.
  * Sin estado inicial en el servidor (evita desincronización de hidratación):
- * los iconos se muestran por CSS según la clase .dark del <html>.
+ * los iconos se muestran por CSS según la clase .dark del <html>, y el
+ * estado del botón se lee del DOM en el primer render del cliente.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MoonIcon, SunIcon } from "@/components/ui/icons";
 
 export function ThemeToggle() {
-  const [pressed, setPressed] = useState(false);
-
-  // Leer el estado real una vez montado el componente.
-  useEffect(() => {
-    setPressed(document.documentElement.classList.contains("dark"));
-  }, []);
+  // Estado inicial solo en cliente: coincide con la clase que el script
+  // anti-flash puso en <html> antes del primer pintado.
+  const [pressed, setPressed] = useState(
+    typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark"),
+  );
 
   function toggle() {
     const isDark = document.documentElement.classList.toggle("dark");

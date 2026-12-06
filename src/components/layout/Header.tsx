@@ -88,14 +88,13 @@ export function Header() {
 
       {/* Menú móvil a pantalla completa */}
       <div id="menu-movil" className="mobile-menu md:hidden" hidden={!menuOpen}>
-        <nav aria-label="Menú móvil" className="flex flex-col gap-2">
-          {NAV.map((item, i) => (
+        <nav aria-label="Menú móvil" className="flex flex-col gap-2 pt-5">
+          {NAV.map((item) => (
             <a
               key={item.href}
               href={item.href}
               className="border-b border-hairline py-5 text-3xl font-extrabold uppercase tracking-tight"
               onClick={() => setMenuOpen(false)}
-              style={{ marginTop: i === 0 ? "1.25rem" : undefined }}
             >
               {item.label}
             </a>

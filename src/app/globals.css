@@ -206,6 +206,8 @@ body {
 .wa-btn {
   position: fixed;
   right: clamp(20px, 4vw, 32px);
+  /* Se levanta un paso al llegar al final de la página para no
+     tapar la línea de copyright del pie (mide 33px de alto). */
   bottom: clamp(20px, 4vw, 32px);
   z-index: 30; /* bajo el menú móvil (z-40) y la cabecera (z-50) */
   display: grid;

@@ -55,8 +55,9 @@ export function Footer() {
           </nav>
         ))}
 
-        {/* Columna de contacto */}
-        <div>
+        {/* Columna de contacto — mismo borde inferior que el resto:
+             el cierre del bloque comparte línea con las demás columnas */}
+        <div className="flex flex-col">
           <p className="u-col-title">Síguenos</p>
           <ul className="mt-5 space-y-5">
             {site.contact.social.map((s) => (
@@ -80,20 +81,21 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Cierre: la marca en grande */}
+      {/* Cierre: la marca en grande — mismo aire vertical arriba y abajo */}
       <div className="border-t border-hairline">
-        <p className="u-display wrap py-10 text-center text-[clamp(3rem,10vw,9rem)] leading-none">
+        <p className="u-display wrap text-center text-[clamp(3rem,10vw,9rem)] leading-none py-[clamp(2.5rem,6vw,4rem)]">
           {site.brandName}
         </p>
       </div>
 
-      {/* Línea final */}
+      {/* Línea final — margen extra a la derecha en escritorio para
+          no quedar bajo el botón flotante de WhatsApp */}
       <div className="border-t border-hairline">
-        <div className="wrap flex flex-col items-center justify-between gap-3 py-6 sm:flex-row">
+        <div className="wrap flex flex-col items-center justify-between gap-3 py-6 text-center sm:flex-row sm:text-left">
           <p className="u-micro text-muted">
             © {new Date().getFullYear()} {site.brandName} — {site.footer.note}
           </p>
-          <p className="u-micro text-muted">Blanco y negro · {site.claim}</p>
+          <p className="u-micro text-muted sm:mr-20">Blanco y negro · {site.claim}</p>
         </div>
       </div>
     </footer>

@@ -8,7 +8,7 @@ import { site } from "@/config/site";
 
 export function Hero() {
   return (
-    <section id="inicio" className="wrap flex min-h-[92vh] flex-col pt-24 pb-10">
+    <section id="inicio" className="wrap flex min-h-[92vh] flex-col pt-24 pb-10 md:pb-14">
       <div className="my-auto text-center">
         {/* Ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
         <p

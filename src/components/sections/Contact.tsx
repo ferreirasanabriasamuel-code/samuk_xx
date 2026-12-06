@@ -42,8 +42,9 @@ export function Contact() {
           </ul>
         </div>
 
-        {/* Newsletter */}
-        <div className="self-end">
+        {/* Newsletter — alineada arriba con el bloque de contacto,
+             para que ambas columnas compartan la línea de arranque */}
+        <div>
           <p className="u-strong">{site.contact.newsletterLabel}</p>
           {/* TODO: conectar con el servicio de email — action/method */}
           <form className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
