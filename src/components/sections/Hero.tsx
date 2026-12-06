@@ -8,8 +8,8 @@ import { site } from "@/config/site";
 
 export function Hero() {
   return (
-    <section id="inicio" className="wrap flex min-h-[92vh] flex-col justify-center py-24">
-      <div className="text-center">
+    <section id="inicio" className="wrap flex min-h-[92vh] flex-col pt-24 pb-10">
+      <div className="my-auto text-center">
         {/* Ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
         <p
           className="u-script enter text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted"
@@ -40,10 +40,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Tres micro-hechos apilados y centrados bajo una línea fina:
-         tipografía original (u-micro) solo un poco más grande (14px). */}
+      {/* Tres micro-hechos pegados al fondo de la primera pantalla,
+         bajo una línea fina: tipografía original (u-micro) solo un
+         poco más grande (14px). El bloque superior queda centrado en
+         el espacio que queda por encima (my-auto en el contenedor). */}
       <ul
-        className="mt-24 flex flex-col items-center justify-center gap-3 border-t border-hairline pt-5 enter"
+        className="mt-16 flex flex-col items-center justify-center gap-3 border-t border-hairline pt-5 enter"
         style={{ animationDelay: "360ms" }}
       >
         {site.hero.facts.map((fact) => (
