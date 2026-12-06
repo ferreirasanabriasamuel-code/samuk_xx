@@ -12,6 +12,10 @@
   --packshot: #f4f4f2; /* azulejo de producto      */
   --muted: #6f6f6f; /* texto secundario         */
   --hairline: #e4e4e2; /* líneas finas             */
+  /* Verde de acción para COMPRAR: mismo valor en claro y oscuro,
+     único color extra del sitio (ver .btn-buy en la ficha). */
+  --buy: #008751;
+  --buy-strong: #00713f;
   /* Acento caligráfico del sitio: se busca primero «Brittany Signature»
      (si algún día se suben a public/fonts/ los .woff2 con su licencia)
      y si no se encuentra, se cae en Ms Madi (Google Fonts, libre).
@@ -26,6 +30,7 @@
   --packshot: #131313;
   --muted: #a3a3a3;
   --hairline: #232323;
+  /* El verde de compra no cambia de cara con el tema. */
   color-scheme: dark;
 }
 
@@ -199,6 +204,25 @@ body {
 }
 
 .btn-ghost:active {
+  transform: translateY(1px);
+}
+
+/* ── Botón de compra: el único verde del sitio ──────────────────────
+   Acción principal de la ficha de producto. Mismo paso y presión
+   que el resto de los botones, y el mismo verde en ambos temas. */
+.btn-buy {
+  background: var(--buy);
+  color: #ffffff;
+  border: 1px solid var(--buy);
+}
+
+.btn-buy:hover {
+  transform: translateY(-1px);
+  background: var(--buy-strong);
+  border-color: var(--buy-strong);
+}
+
+.btn-buy:active {
   transform: translateY(1px);
 }
 

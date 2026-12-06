@@ -11,6 +11,7 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 import { categories, products, type CategoryId } from "@/data/products";
 import { Tshirt } from "@/components/ui/Tshirt";
 
@@ -60,20 +61,21 @@ export function Catalog() {
       </p>
       <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 md:gap-x-16 md:gap-y-16">
         {filtered.map((p) => (
-          // ▸ FUTURO: cuando haya fichas de producto, convierte este
-          //   <article> en un <Link> a la ficha y añade el hover de ficha enlazada.
+          // Cada tarjeta lleva a la ficha individual del producto.
           <article key={p.id} className="tile">
-            <div className="tile-media grid place-items-center p-6">
-              <Tshirt tone={p.tone} print={p.print} className="h-auto w-3/4" />
-            </div>
-            <div className="pt-4 text-center">
-              <p className="u-micro text-muted">
-                {p.id} · {categories.find((c) => c.id === p.category)?.label}
-              </p>
-              <p className="u-label mt-1.5 min-h-8">{p.name}</p>
-              <p className="u-label mt-1 font-semibold">{p.price}</p>
-              <p className="u-micro mt-2 text-muted">{p.sizes.join(" · ")}</p>
-            </div>
+            <Link href={`/producto/${p.id}`} className="block focus-visible:outline-offset-8">
+              <div className="tile-media grid place-items-center p-6">
+                <Tshirt tone={p.tone} print={p.print} className="h-auto w-3/4" />
+              </div>
+              <div className="pt-4 text-center">
+                <p className="u-micro text-muted">
+                  {p.id} · {categories.find((c) => c.id === p.category)?.label}
+                </p>
+                <p className="u-label mt-1.5 min-h-8">{p.name}</p>
+                <p className="u-label mt-1 font-semibold">{p.price}</p>
+                <p className="u-micro mt-2 text-muted">{p.sizes.join(" · ")}</p>
+              </div>
+            </Link>
           </article>
         ))}
       </div>
