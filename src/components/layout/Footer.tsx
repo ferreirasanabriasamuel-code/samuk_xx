@@ -84,10 +84,10 @@ export function Footer() {
 
       {/* Cierre: la marca en grande — isotipo a la izquierda, la misma
           proporción del lockup del header y del hero (~100% de las
-          mayúsculas caligráficas) */}
+          mayúsculas de Signature Brush) */}
       <div className="border-t border-hairline">
-        <div className="wrap flex items-center justify-center gap-[0.3em] py-[clamp(2.5rem,6vw,4rem)]">
-          <Logo className="w-auto shrink-0" style={{ height: "clamp(2.24rem,7.2vw,7.2rem)" }} aria-hidden="true" />
+        <div className="wrap flex items-center justify-center gap-[0.32em] py-[clamp(2.5rem,6vw,4rem)]">
+          <Logo className="w-auto shrink-0" style={{ height: "clamp(2.9rem,9.1vw,9.1rem)" }} aria-hidden="true" />
           <p className="u-display">
             {site.brandName}
           </p>

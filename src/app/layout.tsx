@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Allura, Ms_Madi } from "next/font/google";
+import { Archivo, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -15,22 +15,17 @@ import { site } from "@/config/site";
  * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
  * acento pasará a usarlos automáticamente en todo el sitio.
  *
- * Marca: Allura — la caligrafía del nombre FERREIRA, en MAYÚSCULAS.
- * Script de trazos fluidos y bucles suaves, más compacta que Alex Brush
- * (FERREIRA ≈ 4.9em); el isotipo se dimensiona al 100% de su altura.
- * Se usa en el header, en el título gigante del hero y en el pie.
+ * Marca: Signature Brush — la caligrafía de la imagen del diseñador, la
+ * del nombre FERREIRA en MAYÚSCULAS. No va por next/font: es un archivo
+ * propio (public/fonts/SignatureBrush.woff2) con su @font-face en
+ * globals.css. Script monoline condensado (FERREIRA ≈ 3.7em); el
+ * isotipo se dimensiona al 100% de su altura. Se usa en el header, en
+ * el título gigante del hero y en el pie.
  */
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   style: ["normal", "italic"],
-});
-
-const allura = Allura({
-  variable: "--font-brand",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
 });
 
 const msMadi = Ms_Madi({
@@ -65,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${allura.variable} ${msMadi.variable} antialiased`}
+      className={`${archivo.variable} ${msMadi.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">

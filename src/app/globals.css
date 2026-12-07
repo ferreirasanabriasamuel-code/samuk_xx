@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* ── Marca: Signature Brush (self-host) ─────────────────────────────
+   La caligrafía del nombre FERREIRA — la misma de la imagen del
+   diseñador. Archivo propio en public/fonts/ (peso 26 KB) con
+   @font-face: no pasa por next/font ni por Google. Demo de uso
+   personal (DaFont, autor Al Ghul); para uso comercial hay que
+   comprar la licencia completa (ver guía, sección 4.3). */
+@font-face {
+  font-family: "Signature Brush";
+  src: url("/fonts/SignatureBrush.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ── Modo claro/oscuro por clase (.dark en <html>) ───────────────── */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -123,29 +137,29 @@ body {
   line-height: 22px;
 }
 
-/* ── Tipografía de la marca: Allura ────────────────────────────────
+/* ── Tipografía de la marca: Signature Brush ──────────────────────
    El nombre FERREIRA usa esta caligrafía SIEMPRE EN MAYÚSCULAS, en el
-   header, en el título gigante del hero y en el pie. Allura es script:
-   un solo peso (400) de trazos fluidos y bucles suaves; el em es ancho
-   (FERREIRA ocupa ~4.9em) y las mayúsculas son caligráficas. */
+   header, en el título gigante del hero y en el pie. Es la fuente de
+   la imagen del diseñador: script monoline con la F de barra larguísima.
+   El em es más bien condensado (FERREIRA ≈ 3.7em) y las mayúsculas van
+   inclinadas ~25°. */
 .u-brand {
-  font-family: var(--font-brand), "Archivo", sans-serif;
+  font-family: "Signature Brush", var(--font-archivo), sans-serif;
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 /* Momento tipográfico: el nombre de la marca, enorme.
-   Allura es más ancha que una sans: FERREIRA ocupa ~4.9em, así que el
-   clamp se calibra para que quepa con el isotipo al lado en móvil y
-   respire en escritorio. */
+   Signature Brush es condensada (FERREIRA ≈ 3.7em): cabe más ancho que
+   Allura/Alex Brush a igual de vw, así que el clamp sube. */
 .u-display {
-  font-family: var(--font-brand), "Archivo", sans-serif;
+  font-family: "Signature Brush", var(--font-archivo), sans-serif;
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  line-height: 1.15;
-  font-size: clamp(2.8rem, 9vw, 9rem);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  font-size: clamp(3.2rem, 11vw, 11rem);
 }
 
 /* Frase del manifiesto. */

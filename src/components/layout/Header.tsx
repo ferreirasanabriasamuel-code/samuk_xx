@@ -67,12 +67,11 @@ export function Header() {
           </button>
 
           {/* Centro: LOCKUP — isotipo a la izquierda + FERREIRA
-              (Allura mayúsculas; isotipo ~100% de las mayúsculas.
-              La caligrafía fina se percibe más pequeña: el texto va
-              un punto arriba para compensar el óptico.) */}
-          <a href="#inicio" className="flex items-center justify-center gap-[0.3em] px-2">
-            <Logo className="h-[19px] w-auto shrink-0" />
-            <span className="u-brand text-center text-[26px] leading-none">
+              (Signature Brush mayúsculas; isotipo ~100% de las
+              mayúsculas, separación 0.32em) */}
+          <a href="#inicio" className="flex items-center justify-center gap-[0.32em] px-2">
+            <Logo className="h-[20px] w-auto shrink-0" />
+            <span className="u-brand text-center text-[22px] leading-none">
               {site.brandName}
             </span>
           </a>
