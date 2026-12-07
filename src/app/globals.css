@@ -123,29 +123,29 @@ body {
   line-height: 22px;
 }
 
-/* ── Tipografía de la marca: Alex Brush ───────────────────────────
+/* ── Tipografía de la marca: Allura ────────────────────────────────
    El nombre FERREIRA usa esta caligrafía SIEMPRE EN MAYÚSCULAS, en el
-   header, en el título gigante del hero y en el pie. Alex Brush es
-   script: un solo peso (400) de trazo fino; el em es ancho (FERREIRA
-   ocupa ~6em) y las mayúsculas son ornamentadas. */
+   header, en el título gigante del hero y en el pie. Allura es script:
+   un solo peso (400) de trazos fluidos y bucles suaves; el em es ancho
+   (FERREIRA ocupa ~4.9em) y las mayúsculas son caligráficas. */
 .u-brand {
   font-family: var(--font-brand), "Archivo", sans-serif;
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 
 /* Momento tipográfico: el nombre de la marca, enorme.
-   Alex Brush es mucho más ancha que una sans: FERREIRA ocupa ~6em,
-   así que el clamp baja para que quepa con el isotipo al lado en
-   móvil (y respire en escritorio). */
+   Allura es más ancha que una sans: FERREIRA ocupa ~4.9em, así que el
+   clamp se calibra para que quepa con el isotipo al lado en móvil y
+   respire en escritorio. */
 .u-display {
   font-family: var(--font-brand), "Archivo", sans-serif;
   font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   line-height: 1.15;
-  font-size: clamp(2.6rem, 8.5vw, 8.5rem);
+  font-size: clamp(2.8rem, 9vw, 9rem);
 }
 
 /* Frase del manifiesto. */
