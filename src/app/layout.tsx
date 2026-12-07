@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Outfit, Ms_Madi } from "next/font/google";
+import { Archivo, Alex_Brush, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -15,10 +15,10 @@ import { site } from "@/config/site";
  * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
  * acento pasará a usarlos automáticamente en todo el sitio.
  *
- * Marca: Outfit en peso Bold — la tipografía del nombre FERREIRA.
- * Geométrica y limpia; su aire moderno acompaña al isotipo sin
- * competir con él. Se usa en el header, en el título gigante del
- * hero y en el pie.
+ * Marca: Alex Brush — la caligrafía del nombre FERREIRA, en MAYÚSCULAS.
+ * Mayúsculas caligráficas ornamentadas, trazo fino y remates anchos;
+ * el isotipo se dimensiona al 110% de su altura. Se usa en el header,
+ * en el título gigante del hero y en el pie.
  */
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -26,9 +26,9 @@ const archivo = Archivo({
   style: ["normal", "italic"],
 });
 
-const outfit = Outfit({
+const alexBrush = Alex_Brush({
   variable: "--font-brand",
-  weight: "700",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });
@@ -65,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${outfit.variable} ${msMadi.variable} antialiased`}
+      className={`${archivo.variable} ${alexBrush.variable} ${msMadi.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">

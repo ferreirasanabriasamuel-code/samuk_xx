@@ -20,12 +20,13 @@ export function Hero() {
         </p>
 
         {/* EL NOMBRE DE LA MARCA — isotipo a la izquierda, misma
-            proporción del lockup del header: el símbolo mide ~90%
-            de las mayúsculas de FERREIRA (0.58em de la caja de texto) */}
-        <h1 className="enter mt-8 flex items-center justify-center gap-[0.22em]" style={{ animationDelay: "90ms" }}>
+            proporción del lockup del header: el símbolo mide ~110%
+            de las mayúsculas caligráficas de FERREIRA (0.92em de la
+            caja, porque la caja caligráfica es más alta) */}
+        <h1 className="enter mt-8 flex items-center justify-center gap-[0.26em]" style={{ animationDelay: "90ms" }}>
           <Logo
-            className="w-auto shrink-0 text-[clamp(1.85rem,6.1vw,6.1rem)]"
-            style={{ height: "clamp(1.85rem,6.1vw,6.1rem)" }}
+            className="w-auto shrink-0"
+            style={{ height: "clamp(2.4rem,8vw,8rem)" }}
             aria-hidden="true"
           />
           <span className="u-display">{site.brandName}</span>

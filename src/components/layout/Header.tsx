@@ -66,10 +66,11 @@ export function Header() {
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
 
-          {/* Centro: LOCKUP — isotipo a la izquierda + FERREIRA (Outfit Bold) */}
+          {/* Centro: LOCKUP — isotipo a la izquierda + FERREIRA
+              (Alex Brush mayúsculas; isotipo ~110% de las mayúsculas) */}
           <a href="#inicio" className="flex items-center justify-center gap-2 px-2">
-            <Logo className="h-[13px] w-auto shrink-0" />
-            <span className="u-brand text-center text-[16px] leading-none">
+            <Logo className="h-[20px] w-auto shrink-0" />
+            <span className="u-brand text-center text-[22px] leading-none">
               {site.brandName}
             </span>
           </a>
