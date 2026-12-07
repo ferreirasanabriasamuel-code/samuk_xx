@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { site } from "@/config/site";
 import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { Logo } from "@/components/ui/Logo";
 
 const NAV = [
   { label: "Catálogo", href: "#catalogo" },
@@ -65,9 +66,12 @@ export function Header() {
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
 
-          {/* Centro: EL NOMBRE DE LA MARCA (pendiente) */}
-          <a href="#inicio" className="u-strong px-2 text-center text-[13px] tracking-[0.12em]">
-            {site.brandName}
+          {/* Centro: LOGOTIPO + nombre de la marca */}
+          <a href="#inicio" className="flex items-center justify-center gap-2.5 px-2">
+            <Logo className="size-9 shrink-0" />
+            <span className="u-strong text-center text-[13px] tracking-[0.12em]">
+              {site.brandName}
+            </span>
           </a>
 
           {/* Derecha: utilidades */}

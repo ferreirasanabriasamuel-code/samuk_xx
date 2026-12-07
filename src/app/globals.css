@@ -226,6 +226,39 @@ body {
   transform: translateY(1px);
 }
 
+/* ── Logotipo (isotipo Ferreira) ─────────────────────────────────────
+   El dibujo original es negro sobre blanco; aquí cada trazo sigue
+   la tinta del sitio, así el logo se invierte solo en modo oscuro:
+     .lg-ln  → contornos (solo línea, fill none)
+     .lg-fl  → figura llena
+     .lg-cut → la pieza que en el original era blanca: se rellena con
+               el fondo de página para conservar el efecto de recorte. */
+.logo .lg-ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-miterlimit: 10;
+}
+
+/* En el header el logo mide poco: el trazo fino del original se
+   pierde a 36px, así que se engrosa levemente en pantalla. */
+header .logo .lg-ln {
+  stroke-width: 14;
+}
+
+header .logo .lg-cut {
+  stroke-width: 14;
+}
+
+.logo .lg-fl {
+  fill: currentColor;
+}
+
+.logo .lg-cut {
+  fill: var(--canvas);
+  stroke: currentColor;
+  stroke-miterlimit: 10;
+}
+
 /* ── Botón flotante de WhatsApp (esquina inferior derecha) ────────── */
 .wa-btn {
   position: fixed;
