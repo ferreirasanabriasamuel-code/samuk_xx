@@ -123,11 +123,21 @@ body {
   line-height: 22px;
 }
 
+/* ── Tipografía de la marca: Bebas Neue ────────────────────────────
+   El nombre FERREIRA usa esta fuente en el header, en el título
+   gigante del hero y en el pie. Condensada y de trazo limpio,
+   acompaña al isotipo sin competir con él. */
+.u-brand {
+  font-family: var(--font-brand), "Archivo", sans-serif;
+  letter-spacing: 0.06em;
+}
+
 /* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
-  font-weight: 800;
+  font-family: var(--font-brand), "Archivo", sans-serif;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: -0.015em;
+  letter-spacing: 0.02em;
   line-height: 0.92;
   font-size: clamp(4rem, 13vw, 13rem);
 }

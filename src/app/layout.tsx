@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Ms_Madi } from "next/font/google";
+import { Archivo, Bebas_Neue, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -14,11 +14,22 @@ import { site } from "@/config/site";
  * La pila de fuentes mira primero a «Brittany Signature»: si algún día se
  * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
  * acento pasará a usarlos automáticamente en todo el sitio.
+ *
+ * Marca: Bebas Neue — la tipografía del nombre FERREIRA. Condensada,
+ * elegante y de trazo limpio; acompaña al isotipo sin competir con él.
+ * Se usa en el header, en el título gigante del hero y en el pie.
  */
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   style: ["normal", "italic"],
+});
+
+const bebas = Bebas_Neue({
+  variable: "--font-brand",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const msMadi = Ms_Madi({
@@ -53,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${msMadi.variable} antialiased`}
+      className={`${archivo.variable} ${bebas.variable} ${msMadi.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">

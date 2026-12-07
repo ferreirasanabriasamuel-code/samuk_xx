@@ -9,8 +9,9 @@
  */
 
 export const site = {
-  /** Nombre de la marca — PENDIENTE. Cámbialo aquí y aparecerá en todo el sitio. */
-  brandName: "TU MARCA",
+  /** Nombre de la marca — FERREIRA. Se propaga solo al header, al hero,
+      al footer y al título de la pestaña del navegador. */
+  brandName: "FERREIRA",
 
   /** Frase corta de posicionamiento (hero y meta description). */
   claim: "Camisetas personalizadas, hechas por encargo",
