@@ -5,6 +5,7 @@
  */
 
 import { site } from "@/config/site";
+import { Logo } from "@/components/ui/Logo";
 
 export function Hero() {
   return (
@@ -18,9 +19,16 @@ export function Hero() {
           {site.hero.eyebrow}
         </p>
 
-        {/* EL NOMBRE DE LA MARCA — espacio reservado */}
-        <h1 className="u-display mt-8 enter" style={{ animationDelay: "90ms" }}>
-          {site.brandName}
+        {/* EL NOMBRE DE LA MARCA — isotipo a la izquierda, misma
+            proporción del lockup del header: el símbolo mide ~90%
+            de las mayúsculas de FERREIRA (0.58em de la caja de texto) */}
+        <h1 className="enter mt-8 flex items-center justify-center gap-[0.22em]" style={{ animationDelay: "90ms" }}>
+          <Logo
+            className="w-auto shrink-0 text-[clamp(1.85rem,6.1vw,6.1rem)]"
+            style={{ height: "clamp(1.85rem,6.1vw,6.1rem)" }}
+            aria-hidden="true"
+          />
+          <span className="u-display">{site.brandName}</span>
         </h1>
 
         <p className="u-body mx-auto mt-8 max-w-md enter" style={{ animationDelay: "180ms" }}>

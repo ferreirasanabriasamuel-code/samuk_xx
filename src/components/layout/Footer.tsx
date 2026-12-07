@@ -7,6 +7,7 @@
  */
 
 import { site } from "@/config/site";
+import { Logo } from "@/components/ui/Logo";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -81,11 +82,15 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Cierre: la marca en grande — mismo aire vertical arriba y abajo */}
+      {/* Cierre: la marca en grande — isotipo a la izquierda, la misma
+          proporción del lockup del header y del hero */}
       <div className="border-t border-hairline">
-        <p className="u-display wrap text-center text-[clamp(3rem,10vw,9rem)] leading-none py-[clamp(2.5rem,6vw,4rem)]">
-          {site.brandName}
-        </p>
+        <div className="wrap flex items-center justify-center gap-[0.22em] py-[clamp(2.5rem,6vw,4rem)]">
+          <Logo className="h-[clamp(1.9rem,6vw,5.6rem)] w-auto shrink-0" aria-hidden="true" />
+          <p className="u-display text-[clamp(3rem,10vw,9rem)]">
+            {site.brandName}
+          </p>
+        </div>
       </div>
 
       {/* Línea final — margen extra a la derecha en escritorio para

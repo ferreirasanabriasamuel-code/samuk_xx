@@ -10,11 +10,12 @@
  * Estilos en globals.css (.logo-*).
  */
 
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg
       viewBox="228 175 690 235"
       className={`logo ${className}`}
+      style={style}
       role="img"
       aria-label="Logotipo Ferreira"
       focusable="false"

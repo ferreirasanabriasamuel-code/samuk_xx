@@ -123,23 +123,28 @@ body {
   line-height: 22px;
 }
 
-/* ── Tipografía de la marca: Bebas Neue ────────────────────────────
+/* ── Tipografía de la marca: Outfit Bold ──────────────────────────
    El nombre FERREIRA usa esta fuente en el header, en el título
-   gigante del hero y en el pie. Condensada y de trazo limpio,
-   acompaña al isotipo sin competir con él. */
+   gigante del hero y en el pie. Geométrica y limpia, moderna;
+   acompaña al isotipo sin competir con él. El peso ya viene fijo
+   (700) en la declaración de next/font. */
 .u-brand {
   font-family: var(--font-brand), "Archivo", sans-serif;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-/* Momento tipográfico: el nombre de la marca, enorme. */
+/* Momento tipográfico: el nombre de la marca, enorme.
+   Outfit es más ancha que Bebas: a igual de vw el FERREIRA ocupa
+   más pantalla, así que el clamp baja un escalón para conservar el
+   aliento del hero en móvil. */
 .u-display {
   font-family: var(--font-brand), "Archivo", sans-serif;
-  font-weight: 400;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 0.92;
-  font-size: clamp(4rem, 13vw, 13rem);
+  letter-spacing: 0.01em;
+  line-height: 1.04;
+  font-size: clamp(3.2rem, 10.5vw, 10.5rem);
 }
 
 /* Frase del manifiesto. */

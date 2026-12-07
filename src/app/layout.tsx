@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Bebas_Neue, Ms_Madi } from "next/font/google";
+import { Archivo, Outfit, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -15,9 +15,10 @@ import { site } from "@/config/site";
  * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
  * acento pasará a usarlos automáticamente en todo el sitio.
  *
- * Marca: Bebas Neue — la tipografía del nombre FERREIRA. Condensada,
- * elegante y de trazo limpio; acompaña al isotipo sin competir con él.
- * Se usa en el header, en el título gigante del hero y en el pie.
+ * Marca: Outfit en peso Bold — la tipografía del nombre FERREIRA.
+ * Geométrica y limpia; su aire moderno acompaña al isotipo sin
+ * competir con él. Se usa en el header, en el título gigante del
+ * hero y en el pie.
  */
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -25,9 +26,9 @@ const archivo = Archivo({
   style: ["normal", "italic"],
 });
 
-const bebas = Bebas_Neue({
+const outfit = Outfit({
   variable: "--font-brand",
-  weight: "400",
+  weight: "700",
   subsets: ["latin"],
   display: "swap",
 });
@@ -64,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${bebas.variable} ${msMadi.variable} antialiased`}
+      className={`${archivo.variable} ${outfit.variable} ${msMadi.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">

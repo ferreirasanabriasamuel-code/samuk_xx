@@ -66,10 +66,10 @@ export function Header() {
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
 
-          {/* Centro: LOGOTIPO + nombre de la marca (Bebas Neue) */}
-          <a href="#inicio" className="flex items-center justify-center gap-2.5 px-2">
-            <Logo className="size-9 shrink-0" />
-            <span className="u-brand text-center text-[17px] leading-none">
+          {/* Centro: LOCKUP — isotipo a la izquierda + FERREIRA (Outfit Bold) */}
+          <a href="#inicio" className="flex items-center justify-center gap-2 px-2">
+            <Logo className="h-[13px] w-auto shrink-0" />
+            <span className="u-brand text-center text-[16px] leading-none">
               {site.brandName}
             </span>
           </a>
