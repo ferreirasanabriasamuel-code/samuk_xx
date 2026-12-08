@@ -142,18 +142,18 @@ body {
    hero y el pie. El isotipo y el resto de las tipografías permanecen
    sin cambios. */
 .u-brand {
-  font-family: var(--font-alex-brush), var(--font-archivo), sans-serif;
+  font-family: var(--font-allura), var(--font-archivo), sans-serif;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
-  font-family: var(--font-alex-brush), var(--font-archivo), sans-serif;
+  font-family: var(--font-allura), var(--font-archivo), sans-serif;
   font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
   line-height: 1.1;
   font-size: clamp(3.2rem, 11vw, 11rem);
 }
