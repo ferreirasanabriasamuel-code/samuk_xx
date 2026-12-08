@@ -25,7 +25,7 @@ export function Catalog() {
       <header className="text-center">
         {/* Ceja en acento caligráfico (Ms Madi / Brittany Signature) */}
         <p className="u-script text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted">Catálogo</p>
-        <h2 className="u-strong u-strong-title mt-2">Todos los modelos</h2>
+        <h2 className="u-strong u-strong-title mt-6">Todos los modelos</h2>
       </header>
 
       {/* Filtros por categoría */}

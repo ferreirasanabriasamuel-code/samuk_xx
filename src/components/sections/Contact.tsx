@@ -18,7 +18,7 @@ export function Contact() {
           <p className="u-script text-[clamp(1.5rem,3vw,2rem)] leading-[1.1] text-muted">
             {site.contact.eyebrow}
           </p>
-          <h2 className="mt-2 text-4xl font-extrabold uppercase tracking-tight">
+          <h2 className="mt-6 text-4xl font-extrabold uppercase tracking-tight">
             {site.contact.title}
           </h2>
           <p className="u-body mt-5 max-w-sm text-muted">{site.contact.intro}</p>

@@ -14,7 +14,7 @@ export function Customization() {
           <p className="u-script text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] text-muted">
             {site.customization.eyebrow}
           </p>
-          <h2 className="u-strong u-strong-title mt-2">Cómo se personaliza</h2>
+          <h2 className="u-strong u-strong-title mt-6">Cómo se personaliza</h2>
         </header>
 
         <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-16">
