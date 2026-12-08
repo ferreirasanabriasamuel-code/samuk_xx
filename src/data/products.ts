@@ -56,6 +56,17 @@ export const categories: { id: CategoryId | "todas"; label: string }[] = [
   { id: "oversize", label: "Oversize" },
 ];
 
+/** Prefijo del sitio cuando se publica bajo /<repo> (GitHub Pages).
+ *  El workflow de deploy compila con NEXT_PUBLIC_BASE_PATH=/samuk_xx;
+ *  en local y en el preview queda vacío. Las rutas de las fotos se
+ *  arman con este prefijo para que existan en ambos entornos. */
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+/** Ruta pública de una foto: base + /img/<archivo>. */
+function img(file: string) {
+  return `${base}/img/${file}`;
+}
+
 /** Un bloque de producto a partir de sus 3 fotos en public/img/. */
 function diseño(
   id: string,
@@ -71,11 +82,11 @@ function diseño(
     category: "estampada",
     price,
     sizes: [talle],
-    image: `/img/${id}-1.webp`,
+    image: img(`${id}-1.webp`),
     views: [
-      { label: "Frente", image: `/img/${id}-1.webp` },
-      { label: "Espalda", image: `/img/${id}-2.webp` },
-      { label: "Detalle del estampado", image: `/img/${id}-3.webp`, detail: true },
+      { label: "Frente", image: img(`${id}-1.webp`) },
+      { label: "Espalda", image: img(`${id}-2.webp`) },
+      { label: "Detalle del estampado", image: img(`${id}-3.webp`), detail: true },
     ],
     features: [
       { label: "Diseño", value: descripción },

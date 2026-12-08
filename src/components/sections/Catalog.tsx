@@ -78,7 +78,7 @@ export function Catalog() {
               </div>
               <div className="pt-4 text-center">
                 <p className="u-micro text-muted">
-                  {p.id.toUpperCase()} · {categories.find((c) => c.id === p.category)?.label}
+                  {categories.find((c) => c.id === p.category)?.label}
                 </p>
                 <p className="u-label mt-1.5 min-h-8">{p.name}</p>
                 <p className="u-label mt-1 font-semibold">{p.price}</p>

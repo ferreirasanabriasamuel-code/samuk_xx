@@ -102,9 +102,7 @@ export function ProductSheet({ product }: { product: Product }) {
 
         {/* INFORMACIÓN */}
         <div className="flex flex-col">
-          <p className="u-micro text-muted">
-            {product.id} · {categoryLabel}
-          </p>
+          <p className="u-micro text-muted">{categoryLabel}</p>
           <h1 className="u-strong u-strong-title mt-2">{product.name}</h1>
           <p className="u-label mt-3 text-[15px] font-semibold tracking-normal">
             {product.price}
