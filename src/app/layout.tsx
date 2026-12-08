@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Ms_Madi } from "next/font/google";
+import { Alex_Brush, Archivo, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -35,6 +35,13 @@ const msMadi = Ms_Madi({
   display: "swap",
 });
 
+const alexBrush = Alex_Brush({
+  variable: "--font-alex-brush",
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: `${site.brandName} — Camisetas personalizadas`,
   description: site.claim,
@@ -60,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${msMadi.variable} antialiased`}
+      className={`${archivo.variable} ${msMadi.variable} ${alexBrush.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">
