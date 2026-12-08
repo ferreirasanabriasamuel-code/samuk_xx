@@ -11,7 +11,7 @@
 export const site = {
   /** Nombre de la marca — FERREIRA. Se propaga solo al header, al hero,
       al footer y al título de la pestaña del navegador. */
-  brandName: "FERREIRA",
+  brandName: "Ferreira",
 
   /** Frase corta de posicionamiento (hero y meta description). */
   claim: "Camisetas personalizadas, hechas por encargo",
