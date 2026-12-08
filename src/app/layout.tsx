@@ -9,11 +9,11 @@ import { site } from "@/config/site";
  * Un solo peso variable para todo — la jerarquía sale del tamaño,
  * no de cambiar de fuente.
  *
- * Acento caligráfico: Ms Madi (script, Google Fonts) para la ceja del
- * hero, el título de Personalización, la cinta y el «tuyo» del manifiesto.
- * La pila de fuentes mira primero a «Brittany Signature»: si algún día se
- * suben a public/fonts/ los .woff2 con licencia (y su @font-face), el
- * acento pasará a usarlos automáticamente en todo el sitio.
+ * Acento caligráfico: Brittany Signature — ya está self-hosteada en
+ * public/fonts/ con su @font-face en globals.css (la pila --font-script
+ * la pone primero). Cubre la ceja del hero, el título de
+ * Personalización, la cinta y el «tuyo» del manifiesto. Ms Madi
+ * (Google Fonts) queda como respaldo de la pila.
  *
  * Marca: Signature Brush — la caligrafía de la imagen del diseñador, la
  * del nombre FERREIRA en MAYÚSCULAS. No va por next/font: es un archivo
