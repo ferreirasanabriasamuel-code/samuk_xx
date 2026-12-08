@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Allura, Archivo, Ms_Madi } from "next/font/google";
+import { Archivo, Italianno, Ms_Madi } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { site } from "@/config/site";
@@ -35,8 +35,8 @@ const msMadi = Ms_Madi({
   display: "swap",
 });
 
-const allura = Allura({
-  variable: "--font-allura",
+const italianno = Italianno({
+  variable: "--font-italianno",
   subsets: ["latin"],
   weight: "400",
   display: "swap",
@@ -67,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${archivo.variable} ${msMadi.variable} ${allura.variable} antialiased`}
+      className={`${archivo.variable} ${msMadi.variable} ${italianno.variable} antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-screen flex flex-col bg-canvas text-ink">
