@@ -3,7 +3,7 @@
  *  CATÁLOGO — LOS DISEÑOS DE LAS CAMISETAS ESTAMPADAS
  *
  *  Cada producto es una carpeta del zip de diseños: 3 fotos reales
- *  (frente, espalda y detalle) ya procesadas en public/img/<id>-1|2|3.webp
+ *  (frente, cuello y espalda) ya procesadas en public/img/<id>-1|2|3.webp
  *  con su miniatura -t.webp. El talle de la carpeta es el talle real
  *  de esa prenda (camisetas para regalo con el talle puesto).
  *
@@ -36,8 +36,7 @@ export type Product = {
   image: string;
   /**
    * Vistas de la galería de la ficha: cada producto tiene las suyas
-   * (foto 1 = frente, foto 2 = espalda o segundo plano, foto 3 = detalle
-   * del estampado). Las miniaturas usan la versión -t.webp.
+   * (foto 1 = frente, foto 2 = cuello, foto 3 = espalda). Las miniaturas usan la versión -t.webp.
    */
   views: { label: string; image: string; detail?: boolean }[];
   /**
@@ -85,8 +84,8 @@ function diseño(
     image: img(`${id}-1.webp`),
     views: [
       { label: "Frente", image: img(`${id}-1.webp`) },
-      { label: "Espalda", image: img(`${id}-2.webp`) },
-      { label: "Detalle del estampado", image: img(`${id}-3.webp`), detail: true },
+      { label: "Cuello", image: img(`${id}-2.webp`) },
+      { label: "Espalda", image: img(`${id}-3.webp`) },
     ],
     features: [
       { label: "Diseño", value: descripción },
