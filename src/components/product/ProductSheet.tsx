@@ -6,9 +6,8 @@
  * oscuro no se pierde nada, la ficha solo cambia de cara (tokens
  * canvas/ink/hairline de globals.css).
  *
- * Mientras no haya fotografías reales, la galería dibuja las vistas
- * del placeholder (frente, espalda, detalle) con el tono del producto;
- * cuando subas fotos a public/, sustituye cada vista por su imagen.
+ * La galería son las fotos reales del producto: la vista principal
+ * (foto 900px) arriba y las miniaturas (foto -t.webp de 600px) abajo.
  */
 
 "use client";
@@ -17,7 +16,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@/data/products";
 import { categories } from "@/data/products";
-import { Tshirt } from "@/components/ui/Tshirt";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { site } from "@/config/site";
 
@@ -58,27 +56,24 @@ export function ProductSheet({ product }: { product: Product }) {
 
       {/* Escritorio: galería a la izquierda, ficha a la derecha */}
       <div className="mt-6 grid gap-10 md:mt-10 md:grid-cols-2 md:gap-16">
-        {/* GALERÍA */}
+        {/* GALERÍA — fotos reales del producto */}
         <div>
           {/* Vista principal */}
           <div className="relative grid aspect-[4/5] place-items-center overflow-hidden bg-packshot">
-            <Tshirt
-              tone={product.tone}
-              print={product.print && !currentView.detail}
-              className="h-auto w-3/4"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={currentView.image}
+              alt={`${product.name} — vista ${currentView.label.toLowerCase()}`}
+              width={900}
+              height={1125}
+              className="h-auto w-full object-cover"
             />
-            {currentView.detail ? (
-              /* Recorte del detalle: ventana pequeña sobre el pecho */
-              <span className="u-micro absolute bottom-4 left-4 border border-hairline bg-canvas px-3 py-2">
-                {currentView.label}
-              </span>
-            ) : null}
-            <span className="u-micro absolute bottom-4 right-4 text-muted">
+            <span className="u-micro absolute bottom-4 right-4 border border-hairline bg-canvas px-3 py-2">
               {currentView.label}
             </span>
           </div>
 
-          {/* Miniaturas */}
+          {/* Miniaturas — versión -t.webp de cada vista */}
           <div className="mt-3 grid grid-cols-3 gap-3">
             {product.views.map((v, i) => (
               <button
@@ -91,10 +86,14 @@ export function ProductSheet({ product }: { product: Product }) {
                   view === i ? "border-ink" : "border-hairline hover:border-muted"
                 }`}
               >
-                <Tshirt
-                  tone={product.tone}
-                  print={product.print && !v.detail}
-                  className="h-auto w-3/5"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={v.image.replace(/\.webp$/, "-t.webp")}
+                  alt={v.label}
+                  width={600}
+                  height={750}
+                  loading="lazy"
+                  className="h-auto w-full object-cover"
                 />
               </button>
             ))}

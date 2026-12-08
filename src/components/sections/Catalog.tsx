@@ -13,7 +13,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { categories, products, type CategoryId } from "@/data/products";
-import { Tshirt } from "@/components/ui/Tshirt";
 
 export function Catalog() {
   const [active, setActive] = useState<CategoryId | "todas">("todas");
@@ -64,24 +63,36 @@ export function Catalog() {
           // Cada tarjeta lleva a la ficha individual del producto.
           <article key={p.id} className="tile">
             <Link href={`/producto/${p.id}`} className="block focus-visible:outline-offset-8">
-              <div className="tile-media grid place-items-center p-6">
-                <Tshirt tone={p.tone} print={p.print} className="h-auto w-3/4" />
+              {/* Foto real del diseño (public/img/, webp 4:5).
+                  object-cover por si la foto no calza exacta en el marco. */}
+              <div className="tile-media grid place-items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.image}
+                  alt={`${p.name} — camiseta estampada`}
+                  width={600}
+                  height={750}
+                  loading="lazy"
+                  className="tee-photo h-auto w-full object-cover"
+                />
               </div>
               <div className="pt-4 text-center">
                 <p className="u-micro text-muted">
-                  {p.id} · {categories.find((c) => c.id === p.category)?.label}
+                  {p.id.toUpperCase()} · {categories.find((c) => c.id === p.category)?.label}
                 </p>
                 <p className="u-label mt-1.5 min-h-8">{p.name}</p>
                 <p className="u-label mt-1 font-semibold">{p.price}</p>
-                <p className="u-micro mt-2 text-muted">{p.sizes.join(" · ")}</p>
+                <p className="u-micro mt-2 text-muted">Talle {p.sizes.join(" · ")}</p>
               </div>
             </Link>
           </article>
         ))}
       </div>
 
-      {/* Nota de tallas: los números de las fichas son talles */}
-      <p className="u-micro mt-12 text-center text-muted">Los números corresponden a los talles</p>
+      {/* Nota: cada diseño se puede estampar en el talle que quieras */}
+      <p className="u-micro mt-12 text-center text-muted">
+        Cada diseño también se estampa en el talle que elijas — consultanos
+      </p>
     </section>
   );
 }
