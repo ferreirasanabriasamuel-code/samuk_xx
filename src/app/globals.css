@@ -137,24 +137,20 @@ body {
   line-height: 22px;
 }
 
-/* ── Tipografía de la marca: Signature Brush ──────────────────────
-   El nombre FERREIRA usa esta caligrafía SIEMPRE EN MAYÚSCULAS, en el
-   header, en el título gigante del hero y en el pie. Es la fuente de
-   la imagen del diseñador: script monoline con la F de barra larguísima.
-   El em es más bien condensado (FERREIRA ≈ 3.7em) y las mayúsculas van
-   inclinadas ~25°. */
+/* ── Tipografía de la marca: Alex Brush ───────────────────────────
+   Se aplica únicamente al nombre FERREIRA en el header, el título del
+   hero y el pie. El isotipo y el resto de las tipografías permanecen
+   sin cambios. */
 .u-brand {
-  font-family: "Signature Brush", var(--font-archivo), sans-serif;
+  font-family: var(--font-alex-brush), var(--font-archivo), sans-serif;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-/* Momento tipográfico: el nombre de la marca, enorme.
-   Signature Brush es condensada (FERREIRA ≈ 3.7em): cabe más ancho que
-   Allura/Alex Brush a igual de vw, así que el clamp sube. */
+/* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
-  font-family: "Signature Brush", var(--font-archivo), sans-serif;
+  font-family: var(--font-alex-brush), var(--font-archivo), sans-serif;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.04em;
