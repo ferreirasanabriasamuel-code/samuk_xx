@@ -51,6 +51,6 @@ export const oversized: GarmentConfig = {
       },
     },
   },
-  sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+  sizes: ["P", "M", "L", "XL", "XXL", "XXXL"],
   zoneCoverage: { front: 1.0, back: 1.0, sleeveL: 0.908, sleeveR: 0.893 },
 };

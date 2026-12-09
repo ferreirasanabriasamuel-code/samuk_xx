@@ -51,23 +51,27 @@ export const fabricPalette: { name: string; hex: string }[] = [
  * así que la guía publica rangos de referencia del corte clásico/oversize
  * MARCADOS COMO PROVISIONALES. Cuando producción entregue la tabla real,
  * se reemplaza aquí (únicos valores a editar).
+ *
+ * Sistema de tallas de FERREIRA: P · M · L · XL · XXL · XXXL (sin XS ni S).
+ * La disponibilidad puede variar por modelo: cada config declara sus
+ * tallas en `sizes` y esta tabla la detalla.
  */
 export const sizeGuide: Record<GarmentId, { size: string; chest: string; length: string; sleeve: string; shoulder: string }[]> = {
   classic: [
-    { size: "XS", chest: "44–46", length: "63–65", sleeve: "18–19", shoulder: "40–42" },
-    { size: "S", chest: "47–49", length: "66–68", sleeve: "19–20", shoulder: "42–44" },
-    { size: "M", chest: "50–52", length: "69–71", sleeve: "20–21", shoulder: "44–46" },
-    { size: "L", chest: "53–55", length: "72–74", sleeve: "21–22", shoulder: "46–48" },
-    { size: "XL", chest: "56–58", length: "75–77", sleeve: "22–23", shoulder: "48–50" },
-    { size: "XXL", chest: "59–62", length: "78–80", sleeve: "23–24", shoulder: "50–52" },
+    { size: "P", chest: "44–46", length: "63–65", sleeve: "18–19", shoulder: "40–42" },
+    { size: "M", chest: "47–49", length: "66–68", sleeve: "19–20", shoulder: "42–44" },
+    { size: "L", chest: "50–52", length: "69–71", sleeve: "20–21", shoulder: "44–46" },
+    { size: "XL", chest: "53–55", length: "72–74", sleeve: "21–22", shoulder: "46–48" },
+    { size: "XXL", chest: "56–58", length: "75–77", sleeve: "22–23", shoulder: "48–50" },
+    { size: "XXXL", chest: "59–62", length: "78–80", sleeve: "23–24", shoulder: "50–52" },
   ],
   oversized: [
-    { size: "XS", chest: "50–52", length: "66–68", sleeve: "22–23", shoulder: "46–48" },
-    { size: "S", chest: "53–55", length: "69–71", sleeve: "23–24", shoulder: "48–50" },
-    { size: "M", chest: "56–58", length: "72–74", sleeve: "24–25", shoulder: "50–52" },
-    { size: "L", chest: "59–61", length: "75–77", sleeve: "25–26", shoulder: "52–54" },
-    { size: "XL", chest: "62–65", length: "78–81", sleeve: "26–27", shoulder: "54–56" },
-    { size: "XXL", chest: "66–69", length: "82–85", sleeve: "27–28", shoulder: "56–58" },
+    { size: "P", chest: "50–52", length: "66–68", sleeve: "22–23", shoulder: "46–48" },
+    { size: "M", chest: "53–55", length: "69–71", sleeve: "23–24", shoulder: "48–50" },
+    { size: "L", chest: "56–58", length: "72–74", sleeve: "24–25", shoulder: "50–52" },
+    { size: "XL", chest: "59–61", length: "75–77", sleeve: "25–26", shoulder: "52–54" },
+    { size: "XXL", chest: "62–65", length: "78–81", sleeve: "26–27", shoulder: "54–56" },
+    { size: "XXXL", chest: "66–69", length: "82–85", sleeve: "27–28", shoulder: "56–58" },
   ],
 };
 

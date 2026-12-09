@@ -3,10 +3,16 @@
 /**
  * LAYOUT DEL ESTUDIO — FERREIRA CUSTOM STUDIO.
  *
- * Composición de escritorio: herramientas a la izquierda, la camiseta al
- * centro (protagonista visual), editor 2D + capas + resumen a la derecha.
- * En móvil: visor arriba y pestañas inferiores (Prenda · Estampar · Editor
- * · Guardar) con paneles plegables, siguiendo el sistema de la tienda.
+ * Acceso directo: /personalizador abre el editor completo (sin pantalla
+ * intermedia). Composición de escritorio: herramientas a la izquierda,
+ * la camiseta al centro (protagonista visual), editor 2D + capas +
+ * resumen a la derecha. En móvil: visor arriba y pestañas inferiores
+ * (Prenda · Estampar · Editor · Guardar) con panel plegable.
+ *
+ * Navegación por pestañas: cambiar de herramienta solo cambia el panel
+ * visible — el estado (diseños, modelo, color, talle, historial) vive en
+ * el store y NUNCA se reinicia al navegar. El panel se cierra con su
+ * botón «Cerrar», pulsando de nuevo la pestaña activa o con Escape.
  *
  * Aquí vive la SINCRONIZACIÓN 2D/3D: el layout se suscribe al store único
  * y re-compone las texturas de impresión con cada cambio (mover, escalar,
@@ -29,7 +35,6 @@ import { DesignToolbar, LayerPanel } from "./DesignToolbar";
 import { UploadDesign } from "./UploadDesign";
 import { ProductSelector } from "./ProductSelector";
 import { CustomizationSummary } from "./CustomizationSummary";
-import { StudioIntro } from "./StudioIntro";
 import { StudioToast } from "./ui";
 import type { ProductView } from "@/types/customizer";
 
@@ -42,6 +47,13 @@ const VIEW_CHIPS: { id: ProductView; label: string }[] = [
 
 type MobileTab = "prenda" | "estampar" | "editor" | "guardar";
 
+const MOBILE_TABS: [MobileTab, string][] = [
+  ["prenda", "Prenda"],
+  ["estampar", "Estampar"],
+  ["editor", "Editor"],
+  ["guardar", "Guardar"],
+];
+
 export default function CustomizerLayout(): React.JSX.Element {
   const garment = useStudio((s) => s.garment);
   const designs = useStudio((s) => s.designs);
@@ -50,7 +62,6 @@ export default function CustomizerLayout(): React.JSX.Element {
   const requestView = useStudio((s) => s.requestView);
   const activeSurface = useStudio((s) => s.activeSurface);
   const toast = useStudio((s) => s.toast);
-  const started = useStudio((s) => s.started);
   const [loading, setLoading] = useState(true);
   const [mobileTab, setMobileTab] = useState<MobileTab | null>(null);
   const draftTimer = useRef<number | null>(null);
@@ -90,14 +101,13 @@ export default function CustomizerLayout(): React.JSX.Element {
   }, [designs, garment]);
 
   useEffect(() => {
-    // Recuperar borrador UNA vez al montar. Si hay trabajo, queda en la
-    // mesa pero la sesión arranca igual en la presentación: la intro
-    // avisa («tenés un diseño guardado») y EMPEZAR A PERSONALIZAR
-    // entra al editor sin perder nada.
+    // Recuperar borrador UNA vez al montar: el trabajo anterior aparece
+    // directamente en el editor (acceso directo, sin pantalla intermedia).
     void loadDraft().then((snap) => {
       restored.current = true;
       if (!snap || snap.designs.length === 0) return;
       useStudio.getState().loadSnapshot(snap);
+      useStudio.getState().setToast({ kind: "info", text: "Borrador anterior recuperado." });
       void saveDraft(snap);
     });
     return () => {
@@ -113,7 +123,11 @@ export default function CustomizerLayout(): React.JSX.Element {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!useStudio.getState().started) return; // sin editor no hay atajos
+      // Escape cierra el panel móvil abierto
+      if (e.key === "Escape" && mobileTab) {
+        setMobileTab(null);
+        return;
+      }
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
@@ -124,7 +138,7 @@ export default function CustomizerLayout(): React.JSX.Element {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mobileTab]);
 
   /* ── avisos que se apagan solos ────────────────────────────────────── */
 
@@ -135,39 +149,6 @@ export default function CustomizerLayout(): React.JSX.Element {
   }, [toast]);
 
   const coverage = garments[garment].zoneCoverage[activeSurface];
-
-  /* Salir del editor volviendo a la presentación. Con trabajo en la mesa
-     pide confirmación: nada se borra, el borrador autosave lo conserva. */
-  const exitEditor = () => {
-    if (useStudio.getState().designs.length > 0) {
-      const ok = window.confirm(
-        "¿Volver a la presentación? Tu diseño queda guardado en la mesa; volvé a entrar para seguir con él.",
-      );
-      if (!ok) return;
-    }
-    setMobileTab(null);
-    useStudio.getState().setStarted(false);
-    window.scrollTo(0, 0);
-  };
-
-  if (!started) {
-    return (
-      <>
-        <Header
-          nav={[
-            { label: "Tienda", href: "/" },
-            { label: "Catálogo", href: "/#catalogo" },
-            { label: "Personalizador", href: "/personalizador/" },
-          ]}
-        />
-        <main id="contenido" className="flex-1">
-          <StudioIntro onStart={() => useStudio.getState().setStarted(true)} />
-        </main>
-        <Footer />
-        <StudioToast toast={toast} />
-      </>
-    );
-  }
 
   return (
     <>
@@ -182,24 +163,17 @@ export default function CustomizerLayout(): React.JSX.Element {
       <main id="contenido" className="wrap flex-1 pb-24 lg:pb-10">
         {/* Título del apartado — identidad de la tienda */}
         <header className="border-b border-hairline py-6 lg:py-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="u-script text-[clamp(1.6rem,3vw,2.25rem)] leading-[1.1] text-muted">
-                Custom Studio
-              </p>
-              <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
-                <Logo className="h-[22px] w-auto" aria-hidden="true" />
-                <span>Diseñá tu {site.brandName}</span>
-              </h1>
-              <p className="u-body mt-2 max-w-xl text-muted">
-                Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
-                prenda. Lo que ves en el editor es lo que se estampa.
-              </p>
-            </div>
-            <button type="button" onClick={exitEditor} className="btn btn-ghost shrink-0">
-              ← Presentación
-            </button>
-          </div>
+          <p className="u-script text-[clamp(1.6rem,3vw,2.25rem)] leading-[1.1] text-muted">
+            Custom Studio
+          </p>
+          <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
+            <Logo className="h-[22px] w-auto" aria-hidden="true" />
+            <span>Diseñá tu {site.brandName}</span>
+          </h1>
+          <p className="u-body mt-2 max-w-xl text-muted">
+            Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
+            prenda. Lo que ves en el editor es lo que se estampa.
+          </p>
         </header>
 
         {/* VISOR — único, con altura responsiva */}
@@ -259,57 +233,69 @@ export default function CustomizerLayout(): React.JSX.Element {
           </div>
         </div>
 
-        {/* MÓVIL: pestañas inferiores */}
-        <div className="mt-6 lg:hidden">
-          <nav
-            className="sticky bottom-0 z-40 -mx-5 grid grid-cols-4 border-t border-hairline bg-canvas"
-            aria-label="Paneles del personalizador"
+        {/* MÓVIL: pestañas inferiores — navegación permanente entre
+            herramientas. Cambiar de pestaña SOLO cambia el panel visible:
+            el estado del diseño vive en el store y no se toca. */}
+        <nav
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-canvas lg:hidden"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+          aria-label="Herramientas del personalizador"
+        >
+          <div className="grid grid-cols-4">
+            {MOBILE_TABS.map(([id, label]) => {
+              const pressed = mobileTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={pressed}
+                  aria-expanded={pressed}
+                  onClick={() => setMobileTab(pressed ? null : id)}
+                  className={`u-label min-h-14 border-b-2 py-4 transition-colors ${
+                    pressed ? "border-ink font-bold" : "border-transparent text-muted"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {mobileTab ? (
+          <section
+            className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 mt-0 max-h-[56vh] overflow-y-auto overscroll-contain border-t border-hairline bg-canvas p-5 shadow-lg lg:hidden"
+            aria-label={`Herramienta: ${MOBILE_TABS.find(([id]) => id === mobileTab)?.[1]}`}
           >
-            {([
-              ["prenda", "Prenda"],
-              ["estampar", "Estampar"],
-              ["editor", "Editor"],
-              ["guardar", "Guardar"],
-            ] as [MobileTab, string][]).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={mobileTab === id}
-                aria-expanded={mobileTab === id}
-                onClick={() => setMobileTab(mobileTab === id ? null : id)}
-                className={`u-label min-h-14 border-b-2 py-4 transition-colors ${
-                  mobileTab === id ? "border-ink font-bold" : "border-transparent text-muted"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          {mobileTab ? (
-            <div className="fixed bottom-14 left-0 right-0 z-40 max-h-[52vh] overflow-auto border-t border-hairline bg-canvas p-5">
-              {mobileTab === "prenda" ? <ProductSelector /> : null}
-              {mobileTab === "estampar" ? <UploadDesign /> : null}
-              {mobileTab === "editor" ? (
-                <>
-                  <div className="mb-6">
-                    <p className="u-strong">Editor 2D</p>
-                    <p className="u-micro mt-1 text-muted">
-                      Zona de impresión validada {Math.round(coverage * 100)}%.
-                    </p>
-                    <div className="mt-3">
-                      <Editor2D />
-                    </div>
+            <button
+              type="button"
+              className="u-label absolute right-4 top-3 border border-hairline px-3 py-2 transition-colors hover:border-ink"
+              onClick={() => setMobileTab(null)}
+            >
+              Cerrar ×
+            </button>
+            {mobileTab === "prenda" ? <ProductSelector /> : null}
+            {mobileTab === "estampar" ? <UploadDesign /> : null}
+            {mobileTab === "editor" ? (
+              <>
+                <div className="mb-6 pr-20">
+                  <p className="u-strong">Editor 2D</p>
+                  <p className="u-micro mt-1 text-muted">
+                    Zona de impresión validada {Math.round(coverage * 100)}%.
+                  </p>
+                  <div className="mt-3">
+                    <Editor2D />
                   </div>
-                  <DesignToolbar />
-                  <div className="mt-6">
-                    <LayerPanel />
-                  </div>
-                </>
-              ) : null}
-              {mobileTab === "guardar" ? <CustomizationSummary /> : null}
-            </div>
-          ) : null}
-        </div>
+                </div>
+                <DesignToolbar />
+                <div className="mt-6">
+                  <LayerPanel />
+                </div>
+              </>
+            ) : null}
+            {mobileTab === "guardar" ? <CustomizationSummary /> : null}
+          </section>
+        ) : null}
       </main>
 
       <div className="hidden lg:block">

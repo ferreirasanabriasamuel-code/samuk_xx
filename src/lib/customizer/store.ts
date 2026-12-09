@@ -52,17 +52,6 @@ export interface CustomizerStore {
   canUndo: boolean;
   canRedo: boolean;
   dirty: boolean;
-  /**
-   * Fase de la sesión: false = presentación inicial (botón EMPEZAR A
-   * PERSONALIZAR visible), true = editor completo montado. El borrador
-   * recuperado NO la fuerza a true: el usuario ve la presentación y un
-   * aviso de que tiene trabajo guardado esperando.
-   */
-  started: boolean;
-
-  setStarted(started: boolean): void;
-  /** ¿Hay trabajo que proteger (diseños en la mesa)? */
-  hasWork(): boolean;
 
   setGarment(id: GarmentId): void;
   setSize(size: string): void;
@@ -130,15 +119,6 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
   canUndo: false,
   canRedo: false,
   dirty: false,
-  started: false,
-
-  setStarted(started) {
-    set({ started });
-  },
-
-  hasWork() {
-    return get().designs.length > 0;
-  },
 
   setGarment(id) {
     const prev = get();
@@ -444,7 +424,6 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
       canUndo: false,
       canRedo: false,
       dirty: false,
-      started: false,
       view: "free",
       viewSeq: get().viewSeq + 1,
     });

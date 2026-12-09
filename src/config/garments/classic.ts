@@ -51,6 +51,6 @@ export const classic: GarmentConfig = {
       },
     },
   },
-  sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+  sizes: ["P", "M", "L", "XL", "XXL", "XXXL"],
   zoneCoverage: { front: 0.994, back: 1.0, sleeveL: 0.946, sleeveR: 0.932 },
 };

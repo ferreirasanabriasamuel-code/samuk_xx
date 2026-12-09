@@ -47,7 +47,7 @@ export const site = {
         body: "Producimos desde una unidad. Aprueba el pedido y empezamos la producción.",
       },
     ],
-    cta: "Empezar una personalización",
+    cta: "Empezar a personalizar",
   },
 
   /** Sección manifiesto — la frase grande invertida. */
