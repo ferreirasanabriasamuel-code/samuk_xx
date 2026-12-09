@@ -5,6 +5,10 @@
  * derecha. La marca sale de src/config/site.ts — cuando decidas el nombre,
  * cámbialo ahí y este header se actualiza solo.
  *
+ * `nav` permite reutilizar la misma cabecera en páginas que no son la
+ * tienda (p. ej. /personalizador, que necesita enlaces absolutos); el
+ * comportamiento por defecto queda intacto para la página principal.
+ *
  * Estructura pendiente de conectar:
  *   · el botón del carrito (hoy es solo el hueco con contador a 0)
  *   · los enlaces del menú apuntan a secciones de esta misma página
@@ -19,10 +23,11 @@ import { Logo } from "@/components/ui/Logo";
 const NAV = [
   { label: "Catálogo", href: "#catalogo" },
   { label: "Personalización", href: "#personalizacion" },
+  { label: "Custom Studio", href: "/personalizador/" },
   { label: "Contacto", href: "#contacto" },
 ];
 
-export function Header() {
+export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Cerrar con Escape y bloquear el scroll del fondo con el menú abierto.
@@ -47,7 +52,7 @@ export function Header() {
         <div className="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center">
           {/* Izquierda: navegación */}
           <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <a key={item.href} href={item.href} className="u-label link-draw px-3 py-2">
                 {item.label}
               </a>
@@ -95,7 +100,7 @@ export function Header() {
       {/* Menú móvil a pantalla completa */}
       <div id="menu-movil" className="mobile-menu md:hidden" hidden={!menuOpen}>
         <nav aria-label="Menú móvil" className="flex flex-col gap-2 pt-5">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <a
               key={item.href}
               href={item.href}

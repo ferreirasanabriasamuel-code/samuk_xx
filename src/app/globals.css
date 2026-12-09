@@ -576,3 +576,51 @@ header .logo .lg-cut {
     transition: none;
   }
 }
+
+/* ── FERREIRA CUSTOM STUDIO (/personalizador) ───────────────────────
+   Reglas propias del apartado, sin tocar NADA de la tienda: los paneles
+   reutilizan los tokens duales canvas/ink/hairline/packshot, las
+   tipografías u-label/u-strong/u-script y los botones .btn ya definidos. */
+
+/* Tarjeta de prenda del selector: la silueta de la camiseta sigue el
+   estado del botón (borde/tinta invertida según pressed). */
+.garment-card .tee-body {
+  stroke: var(--ink);
+}
+.garment-card[aria-pressed="true"] .tee-body {
+  fill: var(--canvas) !important;
+  stroke: var(--canvas) !important;
+}
+.garment-card[aria-pressed="true"] .tee-mark {
+  fill: var(--ink) !important;
+}
+.garment-card[aria-pressed="false"] .tee--blanca .tee-body {
+  fill: var(--canvas);
+}
+.garment-card[aria-pressed="false"] .tee--blanca .tee-mark {
+  fill: var(--ink);
+}
+
+/* El visor WebGL respira sobre el azulejo de producto: sin fondo propio. */
+.customizer-canvas {
+  background: transparent;
+}
+
+/* El swatch de color propio (input type=color) sin borde nativo. */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+}
+
+/* Escenario del visor 3D: en modo oscuro el azulejo se levanta un paso
+   (mismo gris de la familia del tema) para que la silueta de telas oscuras
+   se lea con el contraluz, sin romper la identidad. */
+.dark .customizer-stage {
+  background: #1f1f1e;
+}

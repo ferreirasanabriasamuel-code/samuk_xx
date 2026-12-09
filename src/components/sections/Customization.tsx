@@ -3,6 +3,7 @@
  * Cifras grandes, líneas finas, una columna por paso.
  */
 
+import Link from "next/link";
 import { site } from "@/config/site";
 
 export function Customization() {
@@ -30,9 +31,10 @@ export function Customization() {
         </ol>
 
         <div className="mt-16 flex justify-center">
-          <a href="#contacto" className="btn btn-primary">
+          {/* El apartado real de personalización: FERREIRA CUSTOM STUDIO */}
+          <Link href="/personalizador/" className="btn btn-primary">
             {site.customization.cta}
-          </a>
+          </Link>
         </div>
       </div>
     </section>
