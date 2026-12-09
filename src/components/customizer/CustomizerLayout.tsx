@@ -29,6 +29,7 @@ import { DesignToolbar, LayerPanel } from "./DesignToolbar";
 import { UploadDesign } from "./UploadDesign";
 import { ProductSelector } from "./ProductSelector";
 import { CustomizationSummary } from "./CustomizationSummary";
+import { StudioIntro } from "./StudioIntro";
 import { StudioToast } from "./ui";
 import type { ProductView } from "@/types/customizer";
 
@@ -49,6 +50,7 @@ export default function CustomizerLayout(): React.JSX.Element {
   const requestView = useStudio((s) => s.requestView);
   const activeSurface = useStudio((s) => s.activeSurface);
   const toast = useStudio((s) => s.toast);
+  const started = useStudio((s) => s.started);
   const [loading, setLoading] = useState(true);
   const [mobileTab, setMobileTab] = useState<MobileTab | null>(null);
   const draftTimer = useRef<number | null>(null);
@@ -88,12 +90,14 @@ export default function CustomizerLayout(): React.JSX.Element {
   }, [designs, garment]);
 
   useEffect(() => {
-    // recuperar borrador UNA vez al montar
+    // Recuperar borrador UNA vez al montar. Si hay trabajo, queda en la
+    // mesa pero la sesión arranca igual en la presentación: la intro
+    // avisa («tenés un diseño guardado») y EMPEZAR A PERSONALIZAR
+    // entra al editor sin perder nada.
     void loadDraft().then((snap) => {
       restored.current = true;
       if (!snap || snap.designs.length === 0) return;
       useStudio.getState().loadSnapshot(snap);
-      useStudio.getState().setToast({ kind: "info", text: "Borrador anterior recuperado." });
       void saveDraft(snap);
     });
     return () => {
@@ -109,6 +113,7 @@ export default function CustomizerLayout(): React.JSX.Element {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!useStudio.getState().started) return; // sin editor no hay atajos
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
@@ -131,6 +136,39 @@ export default function CustomizerLayout(): React.JSX.Element {
 
   const coverage = garments[garment].zoneCoverage[activeSurface];
 
+  /* Salir del editor volviendo a la presentación. Con trabajo en la mesa
+     pide confirmación: nada se borra, el borrador autosave lo conserva. */
+  const exitEditor = () => {
+    if (useStudio.getState().designs.length > 0) {
+      const ok = window.confirm(
+        "¿Volver a la presentación? Tu diseño queda guardado en la mesa; volvé a entrar para seguir con él.",
+      );
+      if (!ok) return;
+    }
+    setMobileTab(null);
+    useStudio.getState().setStarted(false);
+    window.scrollTo(0, 0);
+  };
+
+  if (!started) {
+    return (
+      <>
+        <Header
+          nav={[
+            { label: "Tienda", href: "/" },
+            { label: "Catálogo", href: "/#catalogo" },
+            { label: "Personalizador", href: "/personalizador/" },
+          ]}
+        />
+        <main id="contenido" className="flex-1">
+          <StudioIntro onStart={() => useStudio.getState().setStarted(true)} />
+        </main>
+        <Footer />
+        <StudioToast toast={toast} />
+      </>
+    );
+  }
+
   return (
     <>
       <Header
@@ -144,17 +182,24 @@ export default function CustomizerLayout(): React.JSX.Element {
       <main id="contenido" className="wrap flex-1 pb-24 lg:pb-10">
         {/* Título del apartado — identidad de la tienda */}
         <header className="border-b border-hairline py-6 lg:py-8">
-          <p className="u-script text-[clamp(1.6rem,3vw,2.25rem)] leading-[1.1] text-muted">
-            Custom Studio
-          </p>
-          <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
-            <Logo className="h-[22px] w-auto" aria-hidden="true" />
-            <span>Diseñá tu {site.brandName}</span>
-          </h1>
-          <p className="u-body mt-2 max-w-xl text-muted">
-            Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
-            prenda. Lo que ves en el editor es lo que se estampa.
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="u-script text-[clamp(1.6rem,3vw,2.25rem)] leading-[1.1] text-muted">
+                Custom Studio
+              </p>
+              <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
+                <Logo className="h-[22px] w-auto" aria-hidden="true" />
+                <span>Diseñá tu {site.brandName}</span>
+              </h1>
+              <p className="u-body mt-2 max-w-xl text-muted">
+                Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
+                prenda. Lo que ves en el editor es lo que se estampa.
+              </p>
+            </div>
+            <button type="button" onClick={exitEditor} className="btn btn-ghost shrink-0">
+              ← Presentación
+            </button>
+          </div>
         </header>
 
         {/* VISOR — único, con altura responsiva */}
