@@ -1,14 +1,15 @@
 import type { GarmentConfig, GarmentId, SurfaceId } from "@/types/customizer";
 import { classic } from "./classic";
 import { oversized } from "./oversized";
+import { kids } from "./kids";
 
-export { classic, oversized };
+export { classic, oversized, kids };
 
 /** Registro de prendas del estudio. Añadir una prenda nueva = añadir su
  *  config aquí; el personalizador la toma solo. */
-export const garments: Record<GarmentId, GarmentConfig> = { classic, oversized };
+export const garments: Record<GarmentId, GarmentConfig> = { classic, oversized, kids };
 
-export const garmentList = [classic, oversized];
+export const garmentList = [classic, oversized, kids];
 
 /** Etiquetas visibles de las superficies. */
 export const surfaceLabels: Record<SurfaceId, string> = {
@@ -55,6 +56,9 @@ export const fabricPalette: { name: string; hex: string }[] = [
  * Sistema de tallas de FERREIRA: P · M · L · XL · XXL · XXXL (sin XS ni S).
  * La disponibilidad puede variar por modelo: cada config declara sus
  * tallas en `sizes` y esta tabla la detalla.
+ *
+ * KIDS usa TALLES EXCLUSIVOS infantiles 6 · 8 · 10 · 12 · 14 · 16, sin
+ * equivalencias de edad ni medidas inventadas (pendiente de producción).
  */
 export const sizeGuide: Record<GarmentId, { size: string; chest: string; length: string; sleeve: string; shoulder: string }[]> = {
   classic: [
@@ -72,6 +76,14 @@ export const sizeGuide: Record<GarmentId, { size: string; chest: string; length:
     { size: "XL", chest: "59–61", length: "75–77", sleeve: "25–26", shoulder: "52–54" },
     { size: "XXL", chest: "62–65", length: "78–81", sleeve: "26–27", shoulder: "54–56" },
     { size: "XXXL", chest: "66–69", length: "82–85", sleeve: "27–28", shoulder: "56–58" },
+  ],
+  kids: [
+    { size: "6", chest: "", length: "", sleeve: "", shoulder: "" },
+    { size: "8", chest: "", length: "", sleeve: "", shoulder: "" },
+    { size: "10", chest: "", length: "", sleeve: "", shoulder: "" },
+    { size: "12", chest: "", length: "", sleeve: "", shoulder: "" },
+    { size: "14", chest: "", length: "", sleeve: "", shoulder: "" },
+    { size: "16", chest: "", length: "", sleeve: "", shoulder: "" },
   ],
 };
 
@@ -99,6 +111,12 @@ export const exportConfig = {
       back: { w: 32, h: 38 },
       sleeveL: { w: 10, h: 6 },
       sleeveR: { w: 10, h: 6 },
+    },
+    kids: {
+      front: { w: 18, h: 14 },
+      back: { w: 20, h: 24 },
+      sleeveL: { w: 6, h: 5 },
+      sleeveR: { w: 6, h: 5 },
     },
   } as Record<GarmentId, Record<SurfaceId, { w: number; h: number }>>,
 };

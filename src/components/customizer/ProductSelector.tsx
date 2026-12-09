@@ -30,7 +30,7 @@ export function ProductSelector(): React.JSX.Element {
   return (
     <PanelSection title="Prenda" hint="Elegí el modelo sobre el que vas a estampar.">
       {/* MODELO */}
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Elegir modelo">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Elegir modelo">
         {garmentList.map((g) => {
           const pressed = g.id === garment;
           return (
@@ -164,26 +164,39 @@ export function ProductSelector(): React.JSX.Element {
             <p className="u-body mt-2 text-muted">
               {active.name} — medidas en cm.
             </p>
-            <table className="mt-4 w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-ink">
-                  {["Talle", "Ancho de pecho", "Largo", "Manga", "Hombro"].map((h) => (
-                    <th key={h} scope="col" className="u-label py-2 pr-2 font-bold">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sizeGuide[garment].map((row) => (
-                  <tr key={row.size} className="border-b border-hairline">
-                    <td className="u-label py-2 pr-2 font-semibold">{row.size}</td>
-                    <td className="u-label py-2 pr-2">{row.chest}</td>
-                    <td className="u-label py-2 pr-2">{row.length}</td>
-                    <td className="u-label py-2 pr-2">{row.sleeve}</td>
-                    <td className="u-label py-2 pr-2">{row.shoulder}</td>
+            {garment === "kids" ? (
+              /* Kids: sin medidas de producción todavía — NO se inventan valores. */
+              <div className="mt-4">
+                <p className="u-label">
+                  Talles infantiles disponibles: 6 · 8 · 10 · 12 · 14 · 16
+                </p>
+                <p className="u-micro mt-2 text-muted">
+                  Medidas de producción del talle infantil pendientes de confirmar
+                  con el taller; en cuanto estén se publican en esta guía.
+                </p>
+              </div>
+            ) : (
+              <table className="mt-4 w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-ink">
+                    {["Talle", "Ancho de pecho", "Largo", "Manga", "Hombro"].map((h) => (
+                      <th key={h} scope="col" className="u-label py-2 pr-2 font-bold">{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {sizeGuide[garment].map((row) => (
+                    <tr key={row.size} className="border-b border-hairline">
+                      <td className="u-label py-2 pr-2 font-semibold">{row.size}</td>
+                      <td className="u-label py-2 pr-2">{row.chest}</td>
+                      <td className="u-label py-2 pr-2">{row.length}</td>
+                      <td className="u-label py-2 pr-2">{row.sleeve}</td>
+                      <td className="u-label py-2 pr-2">{row.shoulder}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             <p className="u-micro mt-4 font-bold" style={{ color: "#c8102e" }}>
               VALORES PROVISIONALES — a confirmar con las medidas de producción reales.
             </p>

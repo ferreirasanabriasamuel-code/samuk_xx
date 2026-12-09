@@ -6,7 +6,7 @@
  */
 
 /** Prendas disponibles en el estudio. */
-export type GarmentId = "classic" | "oversized";
+export type GarmentId = "classic" | "oversized" | "kids";
 
 /** Superficies imprimibles de una prenda. */
 export type SurfaceId = "front" | "back" | "sleeveL" | "sleeveR";
