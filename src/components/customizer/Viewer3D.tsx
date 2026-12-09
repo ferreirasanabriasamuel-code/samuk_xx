@@ -50,6 +50,40 @@ export function captureViewerThumbnail(): string | null {
   }
 }
 
+/* ── Captura de producto (frente/espalda) para la lámina ─────────────
+ *
+ * Renderiza la MISMA escena del visor — modelo real, color de tela y
+ * estampados compuestos incluidos — con una cámara auxiliar encuadrada
+ * como vista de producto (la misma matemática de CameraRig), a
+ * resolución alta y fondo transparente. La cámara del cliente NO se
+ * toca: al terminar se restauran pixelRatio y tamaño del renderer y el
+ * bucle normal del visor sigue exactamente donde estaba. */
+export function captureProductShot(side: "front" | "back", px: number): string | null {
+  const { gl, scene } = viewerBridge;
+  if (!gl || !scene) return null;
+  const g = garments[useStudio.getState().garment];
+  const [w, h] = g.bounds.size;
+  const fov = 30 * (Math.PI / 180);
+  const dist = (Math.max(h, w * 0.72) / 2 / Math.tan(fov / 2)) * 1.28;
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+  cam.position.set(0, 0.08, side === "front" ? dist : -dist);
+  cam.lookAt(0, 0, 0);
+  cam.updateProjectionMatrix();
+  const prevRatio = gl.getPixelRatio();
+  const prevSize = gl.getSize(new THREE.Vector2());
+  try {
+    gl.setPixelRatio(1);
+    gl.setSize(px, px, false); // buffer de captura, sin tocar el CSS
+    gl.render(scene, cam);
+    return gl.domElement.toDataURL("image/png");
+  } catch {
+    return null;
+  } finally {
+    gl.setPixelRatio(prevRatio);
+    gl.setSize(prevSize.x, prevSize.y, false);
+  }
+}
+
 function Bridge(): null {
   const { gl, scene, camera } = useThree();
   useEffect(() => {

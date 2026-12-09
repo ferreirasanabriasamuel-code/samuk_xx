@@ -17,9 +17,13 @@ import { exportConfig, garments, surfaceLabels } from "@/config/garments";
 import { useStudio } from "@/lib/customizer/store";
 import { getComposer } from "@/lib/customizer/texture-composer";
 import { exportProductionFiles, downloadFiles } from "@/lib/customizer/export";
+import {
+  composePresentationImage,
+  presentationFileName,
+} from "@/lib/customizer/presentation";
+import { captureProductShot, captureViewerThumbnail } from "./Viewer3D";
 import { deleteSaved, listSaved, saveNamed } from "@/lib/customizer/storage";
 import type { SavedDesign } from "@/types/customizer";
-import { captureViewerThumbnail } from "./Viewer3D";
 import { PanelSection } from "./ui";
 import { site } from "@/config/site";
 
@@ -32,6 +36,8 @@ export function CustomizationSummary(): React.JSX.Element {
   const [name, setName] = useState("");
   const [saved, setSaved] = useState<SavedDesign[]>([]);
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<{ url: string; name: string } | null>(null);
+  const [sheetBusy, setSheetBusy] = useState(false);
   const g = garments[garment];
 
   const refreshSaved = () => {
@@ -69,6 +75,57 @@ export function CustomizationSummary(): React.JSX.Element {
     setName("");
     setBusy(false);
     refreshSaved();
+  };
+
+  /**
+   * LÁMINA DE PRESENTACIÓN — la imagen profesional del diseño.
+   *
+   * Captura el renderer real del visor (mismo modelo, color y estampados)
+   * desde frente y espalda con una cámara auxiliar — la cámara del cliente
+   * no se toca — y compone la ficha PNG. Si algo falla, avisa y el diseño
+   * sigue intacto: no se pierde nada del editor.
+   */
+  const makeSheet = async () => {
+    if (sheetBusy) return;
+    setSheetBusy(true);
+    useStudio
+      .getState()
+      .setToast({ kind: "info", text: "Generando la imagen del diseño…" });
+    try {
+      const front = captureProductShot("front", 900);
+      const back = captureProductShot("back", 900);
+      if (!front || !back) throw new Error("sin capturas");
+      const blob = await composePresentationImage({
+        front,
+        back,
+        garment: garments[useStudio.getState().garment],
+        size: useStudio.getState().size,
+        color: useStudio.getState().color,
+      });
+      if (sheet) URL.revokeObjectURL(sheet.url);
+      const url = URL.createObjectURL(blob);
+      setSheet({ url, name: presentationFileName(g, useStudio.getState().size) });
+      useStudio
+        .getState()
+        .setToast({ kind: "info", text: "Imagen lista: podés descargarla." });
+    } catch {
+      useStudio.getState().setToast({
+        kind: "error",
+        text: "No se pudo generar la imagen. Tu diseño quedó intacto.",
+      });
+    } finally {
+      setSheetBusy(false);
+    }
+  };
+
+  const downloadSheet = () => {
+    if (!sheet) return;
+    const a = document.createElement("a");
+    a.href = sheet.url;
+    a.download = sheet.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   };
 
   const doExport = async () => {
@@ -208,6 +265,50 @@ export function CustomizationSummary(): React.JSX.Element {
             ))}
           </ul>
         ) : null}
+
+        {/* IMAGEN DE PRESENTACIÓN — cierre de la experiencia: la lámina
+            PNG profesional (frente + espalda + ficha) que el cliente se
+            lleva. Generada desde el renderer real, sin JSON visible. */}
+        <div className="mt-4 border-t border-hairline pt-4">
+          <p className="u-strong">Imagen del diseño</p>
+          <p className="u-micro mt-2 text-muted">
+            Frente y espalda de tu creación con su ficha de detalles,
+            lista para compartir.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary mt-3 w-full"
+            onClick={() => void makeSheet()}
+            disabled={sheetBusy}
+          >
+            {sheetBusy ? "Generando imagen…" : "Generar imagen del diseño"}
+          </button>
+          {sheetBusy ? (
+            <p className="u-micro mt-2 animate-pulse text-muted" role="status">
+              Capturando el modelo 3D…
+            </p>
+          ) : null}
+          {sheet && !sheetBusy ? (
+            <div className="mt-3 border border-hairline bg-packshot">
+              <div className="grid place-items-center overflow-hidden p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sheet.url}
+                  alt="Imagen de presentación del diseño personalizado"
+                  className="h-auto max-h-64 w-full object-contain"
+                />
+              </div>
+            </div>
+          ) : null}
+          {sheet && !sheetBusy ? (
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="u-micro min-w-0 truncate text-muted">{sheet.name}</span>
+              <button type="button" className="btn btn-ghost shrink-0" onClick={downloadSheet}>
+                Descargar PNG
+              </button>
+            </div>
+          ) : null}
+        </div>
 
         <button
           type="button"
