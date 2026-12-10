@@ -343,15 +343,13 @@ export async function buildGarmentRuntime(g: GarmentConfig, color: string): Prom
     });
 
     const firstMaterial = directMaterials[0] as THREE.MeshStandardMaterial | undefined;
-    const fallbackMaterial = new THREE.MeshStandardMaterial({
-      color: sharedColor,
-      roughness: 0.88,
-      metalness: 0,
-    });
+    const fallbackMaterial = directMaterials.length === 0
+      ? new THREE.MeshStandardMaterial({ color: sharedColor, roughness: 0.88, metalness: 0 })
+      : null;
     return {
       group: directGroup,
       printMaterials: {},
-      interiorMaterial: firstMaterial ?? fallbackMaterial,
+      interiorMaterial: firstMaterial ?? fallbackMaterial!,
       fabricMap: loaded.fabricMap,
       fabricNormal: loaded.fabricNormal,
       dispose() {
@@ -360,7 +358,7 @@ export async function buildGarmentRuntime(g: GarmentConfig, color: string): Prom
           if (mesh.isMesh) mesh.geometry.dispose();
         });
         for (const material of directMaterials) material.dispose();
-        if (directMaterials.length === 0) fallbackMaterial.dispose();
+        fallbackMaterial?.dispose();
       },
     };
   }
