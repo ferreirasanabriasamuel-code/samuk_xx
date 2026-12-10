@@ -32,7 +32,7 @@ function num(name) {
   return parseFloat(m[1]);
 }
 function arr(name) {
-  const m = kidsSrc.match(new RegExp(`${name}:\\s*\[([^\]]+)\]`));
+  const m = kidsSrc.match(new RegExp(`${name}:\\s*\\[([^\\]]+)\\]`));
   if (!m) throw new Error(`no se encontró ${name} en kids.ts`);
   return m[1].split(",").map((s) => parseFloat(s.trim()));
 }
@@ -61,14 +61,14 @@ const cfg = {
 };
 // zonas y marcos por superficie (bloques separados)
 for (const s of ["back", "sleeveL", "sleeveR"]) {
-  const re = new RegExp(`${s}:\\s*\{\\s*zone:\\s*\[([^\]]+)\]`, "s");
+  const re = new RegExp(`${s}:\\s*\\{\\s*zone:\\s*\\[([^\\]]+)\\]`, "s");
   const m = kidsSrc.match(re);
   cfg.zones[s] = m[1].split(",").map((x) => parseFloat(x.trim()));
 }
 for (const s of ["sleeveL", "sleeveR"]) {
   const blk = kidsSrc.slice(kidsSrc.indexOf(`${s}:`, kidsSrc.indexOf("surfaces")));
   const g = (k) => {
-    const m = blk.match(new RegExp(`${k}:\\s*\[([^\]]+)\]`));
+    const m = blk.match(new RegExp(`${k}:\\s*\\[([^\\]]+)\\]`));
     return m[1].split(",").map((x) => parseFloat(x.trim()));
   };
   cfg.frames[s] = { anchor: g("anchor"), aHat: g("aHat"), cHat: g("cHat"), sRange: g("sRange"), cRange: g("cRange") };

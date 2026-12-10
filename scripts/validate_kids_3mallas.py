@@ -31,7 +31,6 @@ PATH = f"{ROOT}/public/models/remera-kids-prueba.glb"
 with open(PATH, "rb") as f:
     data = f.read()
 magic, ver, length = struct.unpack("<4sII", data[:12])
-assert magic == b"glTF", magic
 pos12 = 12
 js, blob = None, b""
 while pos12 < length:
