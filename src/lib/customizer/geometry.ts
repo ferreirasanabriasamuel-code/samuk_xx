@@ -56,33 +56,99 @@ function loadGarment(g: GarmentConfig): Promise<LoadedGltf> {
     loader.load(
       modelPath(g),
       (gltf) => {
-        let meshRef: THREE.Mesh | null = null;
+        // El GLB puede exportar un único "mesh" lógico como VARIAS primitivas
+        // (una por material/submaterial) — GLTFLoader las expone como varios
+        // THREE.Mesh hermanos bajo el mismo nodo. Si solo tomáramos el primero
+        // (como hacía esta función antes) se perdería el resto del cuerpo de
+        // la prenda, dejando apenas un fragmento (p.ej. solo el cuello).
+        // Por eso acá se recolectan TODAS las mallas y se concatenan sus
+        // atributos en un único buffer antes de seguir.
+        const meshes: THREE.Mesh[] = [];
         gltf.scene.traverse((o) => {
-          if (!meshRef && (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry) {
-            meshRef = o as THREE.Mesh;
-          }
+          const m = o as THREE.Mesh;
+          if (m.isMesh && m.geometry) meshes.push(m);
         });
-        const mesh = meshRef as THREE.Mesh | null;
-        if (!mesh) {
+        if (meshes.length === 0) {
           reject(new Error("El GLB no contiene ninguna malla"));
           return;
         }
-        mesh.updateMatrixWorld(true);
-        const geo = mesh.geometry;
-        const position = geo.getAttribute("position").array as Float32Array;
-        const normal =
-          (geo.getAttribute("normal")?.array as Float32Array | undefined) ??
-          new Float32Array(position.length);
-        const uvAttr = geo.getAttribute("uv");
-        const uv = (uvAttr?.array as Float32Array) ?? new Float32Array((position.length / 3) * 2);
-        const indexArr = geo.getIndex()?.array;
-        const index = indexArr
-          ? new Uint32Array(indexArr)
-          : new Uint32Array(position.length / 3).map((_, i) => i);
-        const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-        const std = mat as THREE.MeshStandardMaterial;
-        const fabricMap = std?.map ?? null;
-        const fabricNormal = std?.normalMap ?? null;
+
+        let vertexTotal = 0;
+        let indexTotal = 0;
+        for (const m of meshes) {
+          m.updateMatrixWorld(true);
+          const geo = m.geometry;
+          const posAttr = geo.getAttribute("position");
+          vertexTotal += posAttr.count;
+          const idx = geo.getIndex();
+          indexTotal += idx ? idx.count : posAttr.count;
+        }
+
+        const position = new Float32Array(vertexTotal * 3);
+        const normal = new Float32Array(vertexTotal * 3);
+        const uv = new Float32Array(vertexTotal * 2);
+        const index = new Uint32Array(indexTotal);
+
+        let vOffset = 0; // vértices ya escritos (en vértices, no floats)
+        let iOffset = 0; // índices ya escritos
+        let fabricMap: THREE.Texture | null = null;
+        let fabricNormal: THREE.Texture | null = null;
+
+        for (const m of meshes) {
+          const geo = m.geometry;
+          const posAttr = geo.getAttribute("position");
+          const normAttr = geo.getAttribute("normal");
+          const uvAttr = geo.getAttribute("uv");
+          const vcount = posAttr.count;
+
+          // Cada malla puede tener su propia transformación local (además de
+          // la del nodo raíz); se hornea acá, por-malla, con su matrixWorld
+          // real — así no importa si Blender exportó una jerarquía con más
+          // de un nodo transformado.
+          const mWorld = m.matrixWorld;
+          const nMatrix = new THREE.Matrix3().getNormalMatrix(mWorld);
+          const pv = new THREE.Vector3();
+          const nv = new THREE.Vector3();
+          for (let i = 0; i < vcount; i++) {
+            pv.fromBufferAttribute(posAttr, i).applyMatrix4(mWorld);
+            position[(vOffset + i) * 3] = pv.x;
+            position[(vOffset + i) * 3 + 1] = pv.y;
+            position[(vOffset + i) * 3 + 2] = pv.z;
+            if (normAttr) {
+              nv.fromBufferAttribute(normAttr, i).applyMatrix3(nMatrix).normalize();
+              normal[(vOffset + i) * 3] = nv.x;
+              normal[(vOffset + i) * 3 + 1] = nv.y;
+              normal[(vOffset + i) * 3 + 2] = nv.z;
+            }
+            if (uvAttr) {
+              uv[(vOffset + i) * 2] = uvAttr.getX(i);
+              uv[(vOffset + i) * 2 + 1] = uvAttr.getY(i);
+            }
+          }
+
+          const idxAttr = geo.getIndex();
+          if (idxAttr) {
+            for (let i = 0; i < idxAttr.count; i++) {
+              index[iOffset + i] = idxAttr.getX(i) + vOffset;
+            }
+            iOffset += idxAttr.count;
+          } else {
+            for (let i = 0; i < vcount; i++) {
+              index[iOffset + i] = vOffset + i;
+            }
+            iOffset += vcount;
+          }
+
+          if (!fabricMap || !fabricNormal) {
+            const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+            const std = mat as THREE.MeshStandardMaterial;
+            fabricMap = fabricMap ?? std?.map ?? null;
+            fabricNormal = fabricNormal ?? std?.normalMap ?? null;
+          }
+
+          vOffset += vcount;
+        }
+
         resolve({
           gltf,
           position,
@@ -91,7 +157,9 @@ function loadGarment(g: GarmentConfig): Promise<LoadedGltf> {
           index,
           fabricMap,
           fabricNormal,
-          world: mesh.matrixWorld.clone(),
+          // La transformación ya quedó horneada por-malla arriba (cada una
+          // con su propia matrixWorld), así que acá no hay más que aplicar.
+          world: new THREE.Matrix4(),
         });
       },
       undefined,
