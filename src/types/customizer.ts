@@ -95,6 +95,7 @@ export interface DesignItem {
   id: string;
   /** Imagen referenciada por id de asset. */
   assetId: string;
+  surface: SurfaceId;
   /** Centro en el espacio de impresión de la superficie (u,v ∈ [0,1]). */
   x: number;
   y: number;
