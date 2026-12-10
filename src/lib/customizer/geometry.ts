@@ -512,7 +512,7 @@ export async function buildGarmentRuntime(g: GarmentConfig, color: string): Prom
       color: new THREE.Color(color),
       roughness: 0.88, // tela mate: el metallicFactor 1.0 original se corrige aquí
       metalness: 0.0,
-      // Diagnóstico Kids: DoubleSide permite comprobar si las zonas que desaparecen\n      // tienen caras con winding/normales invertidas. Adultos conservan FrontSide.\n      side: g.id === "kids" ? THREE.DoubleSide : THREE.FrontSide,
+      side: THREE.FrontSide,
     });
     if (fabricMap) m.map = fabricMap;
     if (fabricNormal) m.normalMap = fabricNormal;
