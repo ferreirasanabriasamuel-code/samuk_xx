@@ -48,6 +48,14 @@ export interface GarmentConfig {
   description: string;
   /** Ruta del GLB (respetando el basePath de publicación). */
   model: string;
+  /**
+   * Normalización de presentación OPCIONAL (solo prendas que la necesiten).
+   * Escala UNIFORME por altura objetivo + centrado en el origen, calculada
+   * sobre el bbox real de la geometría cargada. El GLB original no se
+   * modifica; todos los umbrales/zonas/marcos del config viven en este
+   * espacio canónico (el mismo de classic/oversize).
+   */
+  normalize?: { height: number };
   /** Umbral |x| que separa el torso de las mangas (clasificación de caras). */
   xThreshold: number;
   /** Proyección global frente/espalda: bbox XY del modelo. */
