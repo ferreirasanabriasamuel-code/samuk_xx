@@ -299,6 +299,71 @@ function patchPrintMaterial(
 export async function buildGarmentRuntime(g: GarmentConfig, color: string): Promise<GarmentRuntime> {
   const loaded = await loadGarment(g);
   const { position, normal, uv, index, world } = loaded;
+
+  // PRUEBA DIAGNÓSTICA KIDS: renderizar las mallas originales del GLB
+  // directamente, sin clasificar ni reconstruir triángulos por región.
+  // Se conservan los materiales/flags del GLB y solo se hornean las
+  // transformaciones de nodo + la normalización de presentación.
+  // Esta ruta es temporal y exclusiva de Kids; no aplica estampados.
+  if (g.id === "kids") {
+    const directGroup = new THREE.Group();
+    directGroup.name = "ferreira-kids-direct-glb";
+    const sourceBox = new THREE.Box3().setFromObject(loaded.gltf.scene);
+    const center = sourceBox.getCenter(new THREE.Vector3());
+    const sourceHeight = Math.max(sourceBox.max.y - sourceBox.min.y, 1e-9);
+    const scale = g.normalize?.height ? g.normalize.height / sourceHeight : 1;
+    const sharedColor = new THREE.Color(color);
+    const directMaterials: THREE.Material[] = [];
+
+    loaded.gltf.scene.traverse((object) => {
+      const sourceMesh = object as THREE.Mesh;
+      if (!sourceMesh.isMesh || !sourceMesh.geometry) return;
+
+      const geometry = sourceMesh.geometry.clone();
+      geometry.applyMatrix4(sourceMesh.matrixWorld);
+      if (g.normalize?.height) {
+        geometry.translate(-center.x, -center.y, -center.z);
+        geometry.scale(scale, scale, scale);
+      }
+
+      const cloneMaterial = (source: THREE.Material): THREE.Material => {
+        const material = source.clone();
+        const colorMaterial = material as THREE.Material & { color?: THREE.Color };
+        if (colorMaterial.color) colorMaterial.color = sharedColor;
+        directMaterials.push(material);
+        return material;
+      };
+      const material = Array.isArray(sourceMesh.material)
+        ? sourceMesh.material.map(cloneMaterial)
+        : cloneMaterial(sourceMesh.material);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.name = sourceMesh.name || "kids-direct-mesh";
+      mesh.frustumCulled = true;
+      directGroup.add(mesh);
+    });
+
+    const firstMaterial = directMaterials[0] as THREE.MeshStandardMaterial | undefined;
+    const fallbackMaterial = new THREE.MeshStandardMaterial({
+      color: sharedColor,
+      roughness: 0.88,
+      metalness: 0,
+    });
+    return {
+      group: directGroup,
+      printMaterials: {},
+      interiorMaterial: firstMaterial ?? fallbackMaterial,
+      fabricMap: loaded.fabricMap,
+      fabricNormal: loaded.fabricNormal,
+      dispose() {
+        directGroup.traverse((object) => {
+          const mesh = object as THREE.Mesh;
+          if (mesh.isMesh) mesh.geometry.dispose();
+        });
+        for (const material of directMaterials) material.dispose();
+        if (directMaterials.length === 0) fallbackMaterial.dispose();
+      },
+    };
+  }
   const faceCount = index.length / 3;
   const regions = new Array<RegionId>(faceCount);
 
