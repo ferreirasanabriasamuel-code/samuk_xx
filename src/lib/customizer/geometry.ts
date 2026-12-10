@@ -41,13 +41,30 @@ interface LoadedGltf {
   index: Uint32Array;
   fabricMap: THREE.Texture | null;
   fabricNormal: THREE.Texture | null;
-  /** Matriz mundo del mesh original (para conservar transformaciones del GLB). */
+  /** Siempre identidad: las transformaciones del GLB ya están horneadas. */
   world: THREE.Matrix4;
 }
 
 const gltfCache = new Map<string, Promise<LoadedGltf>>();
 
-/** Carga un GLB y extrae sus atributos crudos (con caché por modelo). */
+const IDENTITY = new THREE.Matrix4();
+
+/**
+ * Carga un GLB y extrae sus atributos crudos (con caché por modelo).
+ *
+ * Recorre TODAS las mallas del archivo — el Kids es un modelo de TRES
+ * mallas (cuello 1.214 + cuerpo 53.720 + etiqueta 68 = 55.002 triángulos)
+ * y antes solo se tomaba la primera, descartando el resto de la prenda.
+ * La transformación mundo de cada nodo (rotación X+90°, escala 0.01 y
+ * traslación del export de Blender del Kids) se hornea UNA sola vez aquí;
+ * `world` sale como identidad para que buildRegion no vuelva a aplicarla
+ * (evita dobles transformaciones).
+ *
+ * Si el config declara `normalize.height`, la geometría se normaliza con
+ * escala UNIFORME (altura de presentación) y centrado en el origen, igual
+ * que classic/oversize: los umbrales, proyecciones y marcos del config
+ * viven en ese espacio canónico.
+ */
 function loadGarment(g: GarmentConfig): Promise<LoadedGltf> {
   const cached = gltfCache.get(g.id);
   if (cached) return cached;
@@ -56,99 +73,118 @@ function loadGarment(g: GarmentConfig): Promise<LoadedGltf> {
     loader.load(
       modelPath(g),
       (gltf) => {
-        // El GLB puede exportar un único "mesh" lógico como VARIAS primitivas
-        // (una por material/submaterial) — GLTFLoader las expone como varios
-        // THREE.Mesh hermanos bajo el mismo nodo. Si solo tomáramos el primero
-        // (como hacía esta función antes) se perdería el resto del cuerpo de
-        // la prenda, dejando apenas un fragmento (p.ej. solo el cuello).
-        // Por eso acá se recolectan TODAS las mallas y se concatenan sus
-        // atributos en un único buffer antes de seguir.
+        gltf.scene.updateMatrixWorld(true);
         const meshes: THREE.Mesh[] = [];
         gltf.scene.traverse((o) => {
           const m = o as THREE.Mesh;
-          if (m.isMesh && m.geometry) meshes.push(m);
+          if (m.isMesh && m.geometry && m.geometry.getAttribute("position")) {
+            meshes.push(m);
+          }
         });
         if (meshes.length === 0) {
           reject(new Error("El GLB no contiene ninguna malla"));
           return;
         }
-
-        let vertexTotal = 0;
-        let indexTotal = 0;
-        for (const m of meshes) {
-          m.updateMatrixWorld(true);
-          const geo = m.geometry;
-          const posAttr = geo.getAttribute("position");
-          vertexTotal += posAttr.count;
+        // Plan de concatenación: base de vértices/índices por malla.
+        let vTotal = 0;
+        let iTotal = 0;
+        const parts = meshes.map((mesh) => {
+          const geo = mesh.geometry;
+          const vCount = geo.getAttribute("position").count;
           const idx = geo.getIndex();
-          indexTotal += idx ? idx.count : posAttr.count;
+          const iCount = idx ? idx.count : vCount;
+          const part = { mesh, vCount, iCount, idx, vBase: vTotal, iBase: iTotal };
+          vTotal += vCount;
+          iTotal += iCount;
+          return part;
+        });
+        const position = new Float32Array(vTotal * 3);
+        const normal = new Float32Array(vTotal * 3);
+        const uv = new Float32Array(vTotal * 2);
+        const index = new Uint32Array(iTotal);
+        const posVec = new THREE.Vector3();
+        const nrmVec = new THREE.Vector3();
+        for (const part of parts) {
+          const geo = part.mesh.geometry;
+          const posA = geo.getAttribute("position") as THREE.BufferAttribute;
+          const nrmA = geo.getAttribute("normal") as THREE.BufferAttribute | undefined;
+          const uvA = geo.getAttribute("uv") as THREE.BufferAttribute | undefined;
+          const world = part.mesh.matrixWorld;
+          const bake = !world.equals(IDENTITY); // solo si el nodo transforma
+          const nMat = bake ? new THREE.Matrix3().getNormalMatrix(world) : null;
+          for (let i = 0; i < part.vCount; i++) {
+            const vo = (part.vBase + i) * 3;
+            posVec.fromBufferAttribute(posA, i);
+            if (bake) posVec.applyMatrix4(world);
+            position[vo] = posVec.x;
+            position[vo + 1] = posVec.y;
+            position[vo + 2] = posVec.z;
+            if (nrmA) {
+              nrmVec.fromBufferAttribute(nrmA, i);
+              if (nMat) nrmVec.applyMatrix3(nMat).normalize();
+              normal[vo] = nrmVec.x;
+              normal[vo + 1] = nrmVec.y;
+              normal[vo + 2] = nrmVec.z;
+            }
+            if (uvA) {
+              const uo = (part.vBase + i) * 2;
+              uv[uo] = uvA.getX(i);
+              uv[uo + 1] = uvA.getY(i);
+            }
+          }
+          if (part.idx) {
+            for (let k = 0; k < part.iCount; k++) {
+              index[part.iBase + k] = part.idx.getX(k) + part.vBase;
+            }
+          } else {
+            for (let k = 0; k < part.iCount; k++) {
+              index[part.iBase + k] = k + part.vBase;
+            }
+          }
         }
-
-        const position = new Float32Array(vertexTotal * 3);
-        const normal = new Float32Array(vertexTotal * 3);
-        const uv = new Float32Array(vertexTotal * 2);
-        const index = new Uint32Array(indexTotal);
-
-        let vOffset = 0; // vértices ya escritos (en vértices, no floats)
-        let iOffset = 0; // índices ya escritos
+        // Normalización opcional declarada en el config (solo Kids):
+        // escala UNIFORME por altura de presentación + centrado en el
+        // origen, calculada sobre el bbox real de la geometría cargada.
+        if (g.normalize?.height) {
+          const mn = new THREE.Vector3(Infinity, Infinity, Infinity);
+          const mx = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+          for (let i = 0; i < vTotal; i++) {
+            mn.min(posVec.set(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]));
+            mx.max(posVec);
+          }
+          const height = Math.max(mx.y - mn.y, 1e-9);
+          const s = g.normalize.height / height;
+          const cx = (mn.x + mx.x) / 2;
+          const cy = (mn.y + mx.y) / 2;
+          const cz = (mn.z + mx.z) / 2;
+          for (let i = 0; i < vTotal; i++) {
+            position[i * 3] = (position[i * 3] - cx) * s;
+            position[i * 3 + 1] = (position[i * 3 + 1] - cy) * s;
+            position[i * 3 + 2] = (position[i * 3 + 2] - cz) * s;
+          }
+        }
+        // Texturas de tela: primera malla que traiga mapa (el Kids de
+        // tres mallas no trae texturas; su material es color plano).
         let fabricMap: THREE.Texture | null = null;
         let fabricNormal: THREE.Texture | null = null;
-
-        for (const m of meshes) {
-          const geo = m.geometry;
-          const posAttr = geo.getAttribute("position");
-          const normAttr = geo.getAttribute("normal");
-          const uvAttr = geo.getAttribute("uv");
-          const vcount = posAttr.count;
-
-          // Cada malla puede tener su propia transformación local (además de
-          // la del nodo raíz); se hornea acá, por-malla, con su matrixWorld
-          // real — así no importa si Blender exportó una jerarquía con más
-          // de un nodo transformado.
-          const mWorld = m.matrixWorld;
-          const nMatrix = new THREE.Matrix3().getNormalMatrix(mWorld);
-          const pv = new THREE.Vector3();
-          const nv = new THREE.Vector3();
-          for (let i = 0; i < vcount; i++) {
-            pv.fromBufferAttribute(posAttr, i).applyMatrix4(mWorld);
-            position[(vOffset + i) * 3] = pv.x;
-            position[(vOffset + i) * 3 + 1] = pv.y;
-            position[(vOffset + i) * 3 + 2] = pv.z;
-            if (normAttr) {
-              nv.fromBufferAttribute(normAttr, i).applyMatrix3(nMatrix).normalize();
-              normal[(vOffset + i) * 3] = nv.x;
-              normal[(vOffset + i) * 3 + 1] = nv.y;
-              normal[(vOffset + i) * 3 + 2] = nv.z;
-            }
-            if (uvAttr) {
-              uv[(vOffset + i) * 2] = uvAttr.getX(i);
-              uv[(vOffset + i) * 2 + 1] = uvAttr.getY(i);
-            }
+        for (const mesh of meshes) {
+          const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+          const std = mat as THREE.MeshStandardMaterial | undefined;
+          if (std?.map) {
+            fabricMap = std.map;
+            fabricNormal = std.normalMap ?? null;
+            break;
           }
-
-          const idxAttr = geo.getIndex();
-          if (idxAttr) {
-            for (let i = 0; i < idxAttr.count; i++) {
-              index[iOffset + i] = idxAttr.getX(i) + vOffset;
-            }
-            iOffset += idxAttr.count;
-          } else {
-            for (let i = 0; i < vcount; i++) {
-              index[iOffset + i] = vOffset + i;
-            }
-            iOffset += vcount;
-          }
-
-          if (!fabricMap || !fabricNormal) {
-            const mat = Array.isArray(m.material) ? m.material[0] : m.material;
-            const std = mat as THREE.MeshStandardMaterial;
-            fabricMap = fabricMap ?? std?.map ?? null;
-            fabricNormal = fabricNormal ?? std?.normalMap ?? null;
-          }
-
-          vOffset += vcount;
         }
-
+        if (process.env.NODE_ENV !== "production") {
+          const expected = Object.values(g.faceCounts).reduce((a, b) => a + b, 0);
+          const loaded = iTotal / 3;
+          if (loaded !== expected) {
+            console.warn(
+              `[customizer] ${g.id}: ${loaded} triángulos cargados, el config declara ${expected} — ¿se reemplazó el GLB?`,
+            );
+          }
+        }
         resolve({
           gltf,
           position,
@@ -157,9 +193,7 @@ function loadGarment(g: GarmentConfig): Promise<LoadedGltf> {
           index,
           fabricMap,
           fabricNormal,
-          // La transformación ya quedó horneada por-malla arriba (cada una
-          // con su propia matrixWorld), así que acá no hay más que aplicar.
-          world: new THREE.Matrix4(),
+          world: IDENTITY, // las transformaciones ya están horneadas
         });
       },
       undefined,
@@ -233,7 +267,10 @@ function patchPrintMaterial(
         `#include <uv_vertex>
         vPrintUv = printUv;`,
       );
-    // FRAGMENTOS: mezcla el estampado tras el color base de la tela
+    // FRAGMENTOS: mezcla el estampado tras el color base de la tela.
+    // El muestreo NO puede depender de USE_MAP: el Kids de tres mallas no
+    // trae texturas de tela y el estampado debe verse igual (la modulación
+    // por luminancia de la tela sólo aplica si hay mapa).
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
@@ -244,12 +281,14 @@ function patchPrintMaterial(
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
+        vec4 ferPrint = texture2D( ${PRINT_UNIFORM}, vPrintUv );
         #ifdef USE_MAP
-          vec4 ferPrint = texture2D( ${PRINT_UNIFORM}, vPrintUv );
           float ferFabLum = dot(texture2D( map, vMapUv ).rgb, vec3(0.2126, 0.7152, 0.0722));
-          vec3 ferPrintCol = ferPrint.rgb * (0.62 + 0.38 * ferFabLum);
-          diffuseColor.rgb = mix(diffuseColor.rgb, ferPrintCol, ferPrint.a);
-        #endif`,
+        #else
+          float ferFabLum = 1.0;
+        #endif
+        vec3 ferPrintCol = ferPrint.rgb * (0.62 + 0.38 * ferFabLum);
+        diffuseColor.rgb = mix(diffuseColor.rgb, ferPrintCol, ferPrint.a);`,
       );
   };
   // Programa distinto del material interior (sin estampado)
