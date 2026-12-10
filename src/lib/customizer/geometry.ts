@@ -295,9 +295,192 @@ function patchPrintMaterial(
   mat.customProgramCacheKey = () => `ferreira-print-${surface}`;
 }
 
+/**
+ * Kids conserva las mallas GLB originales completas para evitar huecos o
+ * transparencias. Los estampados se dibujan en una segunda capa coincidente
+ * con las caras exteriores: así el modelo base nunca se recorta ni reconstruye.
+ */
+function buildKidsDirectRuntime(
+  g: GarmentConfig,
+  loaded: LoadedGltf,
+  color: string,
+): GarmentRuntime {
+  const group = new THREE.Group();
+  group.name = "ferreira-kids-direct-print";
+  loaded.gltf.scene.updateMatrixWorld(true);
+
+  const sourceBox = new THREE.Box3().setFromObject(loaded.gltf.scene);
+  const center = sourceBox.getCenter(new THREE.Vector3());
+  const sourceHeight = Math.max(sourceBox.max.y - sourceBox.min.y, 1e-9);
+  const scale = g.normalize?.height ? g.normalize.height / sourceHeight : 1;
+  const sharedColor = new THREE.Color(color);
+  const ownedMaterials: THREE.Material[] = [];
+  const printMaterials: Partial<Record<SurfaceId, THREE.MeshStandardMaterial>> = {};
+  const composer = getComposer();
+  let firstBaseMaterial: THREE.MeshStandardMaterial | null = null;
+
+  const surfaceForRegion: Partial<Record<RegionId, SurfaceId>> = {
+    outerFront: "front",
+    outerBack: "back",
+    sleeveL: "sleeveL",
+    sleeveR: "sleeveR",
+  };
+
+  loaded.gltf.scene.traverse((object) => {
+    const sourceMesh = object as THREE.Mesh;
+    if (!sourceMesh.isMesh || !sourceMesh.geometry?.getAttribute("position")) return;
+
+    const sourceGeometry = sourceMesh.geometry;
+    const geometry = sourceGeometry.clone();
+    geometry.applyMatrix4(sourceMesh.matrixWorld);
+    if (g.normalize?.height) {
+      geometry.translate(-center.x, -center.y, -center.z);
+      geometry.scale(scale, scale, scale);
+    }
+    if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+
+    const sourceMaterials = Array.isArray(sourceMesh.material)
+      ? sourceMesh.material
+      : [sourceMesh.material];
+    const baseMaterials = sourceMaterials.map((source) => {
+      const material = source.clone();
+      const colorMaterial = material as THREE.Material & { color?: THREE.Color };
+      if (colorMaterial.color) colorMaterial.color = sharedColor;
+      ownedMaterials.push(material);
+      if (!firstBaseMaterial && material instanceof THREE.MeshStandardMaterial) {
+        firstBaseMaterial = material;
+      }
+      return material;
+    });
+
+    const baseMesh = new THREE.Mesh(
+      geometry,
+      Array.isArray(sourceMesh.material) ? baseMaterials : baseMaterials[0],
+    );
+    baseMesh.name = sourceMesh.name || "kids-original-mesh";
+    baseMesh.frustumCulled = true;
+    group.add(baseMesh);
+
+    const positions = geometry.getAttribute("position") as THREE.BufferAttribute;
+    const normals = geometry.getAttribute("normal") as THREE.BufferAttribute;
+    const uvs = geometry.getAttribute("uv") as THREE.BufferAttribute | undefined;
+    const index = geometry.getIndex();
+    const elementCount = index ? index.count : positions.count;
+    const buckets = new Map<string, {
+      surface: SurfaceId;
+      materialIndex: number;
+      position: number[];
+      normal: number[];
+      uv: number[];
+      printUv: number[];
+    }>();
+
+    const materialIndexAt = (elementOffset: number): number => {
+      if (geometry.groups.length === 0) return 0;
+      const found = geometry.groups.find(
+        (item) => elementOffset >= item.start && elementOffset < item.start + item.count,
+      );
+      return found?.materialIndex ?? 0;
+    };
+
+    for (let offset = 0; offset + 2 < elementCount; offset += 3) {
+      const vertexIndices = [
+        index ? index.getX(offset) : offset,
+        index ? index.getX(offset + 1) : offset + 1,
+        index ? index.getX(offset + 2) : offset + 2,
+      ];
+      const p: THREE.Vector3[] = [];
+      const n: THREE.Vector3[] = [];
+      for (const vertexIndex of vertexIndices) {
+        p.push(new THREE.Vector3().fromBufferAttribute(positions, vertexIndex));
+        n.push(new THREE.Vector3().fromBufferAttribute(normals, vertexIndex));
+      }
+      const cx = (p[0].x + p[1].x + p[2].x) / 3;
+      const cy = (p[0].y + p[1].y + p[2].y) / 3;
+      const cz = (p[0].z + p[1].z + p[2].z) / 3;
+      const nz = (n[0].z + n[1].z + n[2].z) / 3;
+      const classified: RegionId[] = [];
+      classifyFace(g, cx, cy, cz, nz, classified, 0);
+      const surface = surfaceForRegion[classified[0]];
+      if (!surface) continue;
+
+      const materialIndex = Math.min(materialIndexAt(offset), baseMaterials.length - 1);
+      const key = surface + ":" + materialIndex;
+      let bucket = buckets.get(key);
+      if (!bucket) {
+        bucket = { surface, materialIndex, position: [], normal: [], uv: [], printUv: [] };
+        buckets.set(key, bucket);
+      }
+      for (let k = 0; k < 3; k++) {
+        const vertexIndex = vertexIndices[k];
+        const point = p[k];
+        const normal = n[k];
+        bucket.position.push(point.x, point.y, point.z);
+        bucket.normal.push(normal.x, normal.y, normal.z);
+        if (uvs) bucket.uv.push(uvs.getX(vertexIndex), uvs.getY(vertexIndex));
+        else bucket.uv.push(0, 0);
+        const [u, v] = projectPrintUv(g, surface, point.x, point.y);
+        bucket.printUv.push(u, v);
+      }
+    }
+
+    for (const bucket of buckets.values()) {
+      const sourceMaterial = baseMaterials[bucket.materialIndex];
+      if (!(sourceMaterial instanceof THREE.MeshStandardMaterial)) {
+        console.warn("[customizer] Kids: se omitió un estampado sobre un material que no es MeshStandardMaterial.");
+        continue;
+      }
+      const printGeometry = new THREE.BufferGeometry();
+      printGeometry.setAttribute("position", new THREE.Float32BufferAttribute(bucket.position, 3));
+      printGeometry.setAttribute("normal", new THREE.Float32BufferAttribute(bucket.normal, 3));
+      printGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(bucket.uv, 2));
+      printGeometry.setAttribute("printUv", new THREE.Float32BufferAttribute(bucket.printUv, 2));
+      printGeometry.computeBoundingSphere();
+
+      const printMaterial = sourceMaterial.clone();
+      printMaterial.color = sharedColor;
+      // La prenda base permanece intacta debajo; el offset evita z-fighting.
+      printMaterial.polygonOffset = true;
+      printMaterial.polygonOffsetFactor = -1;
+      printMaterial.polygonOffsetUnits = -1;
+      patchPrintMaterial(printMaterial, bucket.surface, composer.texture(bucket.surface));
+      ownedMaterials.push(printMaterial);
+      if (!printMaterials[bucket.surface]) printMaterials[bucket.surface] = printMaterial;
+
+      const printMesh = new THREE.Mesh(printGeometry, printMaterial);
+      printMesh.name = "kids-print-" + bucket.surface;
+      printMesh.renderOrder = 1;
+      printMesh.frustumCulled = true;
+      group.add(printMesh);
+    }
+  });
+
+  const fallbackMaterial = firstBaseMaterial
+    ? null
+    : new THREE.MeshStandardMaterial({ color: sharedColor, roughness: 0.88, metalness: 0 });
+  return {
+    group,
+    printMaterials,
+    interiorMaterial: firstBaseMaterial ?? fallbackMaterial!,
+    fabricMap: loaded.fabricMap,
+    fabricNormal: loaded.fabricNormal,
+    dispose() {
+      group.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh) mesh.geometry.dispose();
+      });
+      for (const material of ownedMaterials) material.dispose();
+      fallbackMaterial?.dispose();
+    },
+  };
+}
+
 /** Construye el grupo imprimible de una prenda. */
 export async function buildGarmentRuntime(g: GarmentConfig, color: string): Promise<GarmentRuntime> {
   const loaded = await loadGarment(g);
+  if (g.id === "kids") return buildKidsDirectRuntime(g, loaded, color);
+
   const { position, normal, uv, index, world } = loaded;
   const faceCount = index.length / 3;
   const regions = new Array<RegionId>(faceCount);
