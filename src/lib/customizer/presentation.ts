@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LÁMINA DE PRESENTACIÓN DEL DISEÑO — FERREIRA CUSTOM STUDIO.
+ * LÁMINA DE PRESENTACIÓN DEL DISEÑO — FLIVE DESIGN.
  *
  * Compone una única imagen PNG con la referencia visual del diseño del
  * cliente: vista frontal y trasera de la MISMA personalización (capturas
@@ -11,8 +11,8 @@
  *
  * La estética replica la identidad de la tienda: lienzo claro, tinta
  * negra, líneas finas (--hairline), tipografía de catálogo en mayúsculas
- * con tracking (Archivo, la pila del sitio) y la caligrafía de marca
- * (Signature Brush) para FERREIRA. La prenda es la protagonista.
+ * con tracking (Archivo, la pila del sitio) y la tipografía gráfica de marca
+ * (Sprite Graffiti) para FLIVE DESIGN. La prenda es la protagonista.
  *
  * El JSON de producción sigue existiendo internamente (export.ts);
  * al cliente solo se le entrega esta imagen como referencia visual.
@@ -26,11 +26,11 @@ const SHOT_PX = 900;
 
 /* Identidad de la tienda, fijada en canvas (no depende del tema activo):
    la lámina es un artefacto de marca sobre fondo claro, como el packshot. */
-const INK = "#000000";
-const MUTED = "#6f6f6f";
-const HAIRLINE = "#e4e4e2";
+const INK = "#ffffff";
+const MUTED = "#a3a3a3";
+const HAIRLINE = "#303030";
 const FONT_BODY = '"Archivo", "Helvetica Neue", Arial, sans-serif';
-const FONT_BRAND = '"Signature Brush", cursive';
+const FONT_BRAND = '"Sprite Graffiti", cursive';
 
 /** Acento caligráfico de la marca, reemplazable en pruebas (inyectado). */
 let brandFontOverride: string | null = null;
@@ -65,7 +65,7 @@ export function colorDisplayName(color: string): string {
 export function presentationFileName(g: GarmentConfig, size: string): string {
   const map: Record<string, string> = { classic: "clasica", oversized: "oversize", polo: "polo" };
   const id = map[g.id] ?? g.id;
-  return `ferreira-diseno-${id}-${size.toLowerCase()}.png`;
+  return `flive-diseno-${id}-${size.toLowerCase()}.png`;
 }
 
 /** Captura del renderer a resolución de lámina (reexport auxiliar). */
@@ -142,13 +142,36 @@ export async function composePresentationImage(params: {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
-  // fondo limpio de packshot
-  ctx.fillStyle = "#fafafa";
+  // La lámina de presentación usa siempre la identidad oscura de Flive.
+  ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, W, H);
+  await document.fonts.load(`86px ${brandFont()}`);
 
-  /* ── zona de producto: dos vistas centradas ────────────────────────── */
-  const stageTop = 70;
-  const stageH = 860;
+  const pad = 46;
+
+  /* ── encabezado de marca ─────────────────────────────────────────── */
+  drawTracked(ctx, "Diseñá tu", W / 2 - 120, 76, {
+    size: 26,
+    tracking: 0.22,
+    color: INK,
+    align: "right",
+  });
+  ctx.font = `86px ${brandFont()}`;
+  ctx.fillStyle = INK;
+  ctx.textAlign = "left";
+  ctx.fillText("Flive", W / 2 - 95, 83);
+  ctx.beginPath();
+  ctx.strokeStyle = HAIRLINE;
+  ctx.lineWidth = 1;
+  ctx.moveTo(pad, 50);
+  ctx.lineTo(W / 2 - 360, 50);
+  ctx.moveTo(W / 2 + 250, 50);
+  ctx.lineTo(W - pad, 50);
+  ctx.stroke();
+
+  /* ── zona de producto: dos vistas centradas ──────────────────────── */
+  const stageTop = 112;
+  const stageH = 790;
   const cellW = W / 2;
   const drawView = (img: HTMLImageElement, cx: number) => {
     const k = Math.min((cellW * 0.86) / img.width, (stageH * 0.94) / img.height);
@@ -159,29 +182,27 @@ export async function composePresentationImage(params: {
   drawView(imgFront, W * 0.27);
   drawView(imgBack, W * 0.73);
 
-  // etiquetas pequeñas de vista, bajo cada prenda
-  const labelY = stageTop + stageH - 10;
+  const labelY = stageTop + stageH + 6;
   drawTracked(ctx, "Frente", W * 0.27, labelY, {
-    size: 24,
-    tracking: 0.18,
+    size: 26,
+    tracking: 0.2,
     color: MUTED,
     align: "center",
   });
   drawTracked(ctx, "Espalda", W * 0.73, labelY, {
-    size: 24,
-    tracking: 0.18,
+    size: 26,
+    tracking: 0.2,
     color: MUTED,
     align: "center",
   });
 
-  /* ── ficha de detalles ─────────────────────────────────────────────── */
-  const cardTop = stageTop + stageH + 16; // ~946
+  /* ── ficha de detalles: tipografía ampliada + marca ──────────────── */
+  const cardTop = 948;
   const cardH = H - cardTop - 56;
-  const pad = 46;
   const cardX = pad;
   const cardW = W - pad * 2;
   ctx.strokeStyle = HAIRLINE;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 2;
   ctx.strokeRect(cardX, cardTop, cardW, cardH);
 
   const name = garmentDisplayName(garment);
@@ -191,72 +212,60 @@ export async function composePresentationImage(params: {
     ["Color", colorName],
     ["Talla", size],
   ];
-  const innerPad = 34;
-  const colW = (cardW - innerPad * 2) / fields.length;
+  const innerPad = 50;
+  const brandW = 480;
+  const detailsW = cardW - brandW - innerPad * 2;
+  const colW = detailsW / fields.length;
   fields.forEach(([k, v], i) => {
     const bx = cardX + innerPad + colW * i;
-    drawTracked(ctx, k, bx, cardTop + 64, {
-      size: 22,
-      tracking: 0.16,
+    drawTracked(ctx, k, bx, cardTop + 66, {
+      size: 28,
+      tracking: 0.18,
       color: MUTED,
     });
     if (k === "Color") {
-      const swatch = 30;
+      const swatch = 52;
       ctx.fillStyle = color;
-      ctx.fillRect(bx, cardTop + 92, swatch, swatch);
+      ctx.fillRect(bx, cardTop + 98, swatch, swatch);
       ctx.strokeStyle = HAIRLINE;
-      ctx.strokeRect(bx, cardTop + 92, swatch, swatch);
-      drawTracked(ctx, v, bx + swatch + 16, cardTop + 116, {
-        size: 30,
+      ctx.strokeRect(bx, cardTop + 98, swatch, swatch);
+      drawTracked(ctx, v, bx + swatch + 28, cardTop + 140, {
+        size: 52,
         weight: 700,
-        tracking: 0.08,
+        tracking: 0.04,
       });
     } else {
-      drawTracked(ctx, v, bx, cardTop + 122, {
-        size: 30,
+      drawTracked(ctx, v, bx, cardTop + 150, {
+        size: 56,
         weight: 700,
-        tracking: 0.08,
+        tracking: 0.025,
       });
     }
     if (i > 0) {
       const sepX = bx - innerPad / 2;
       ctx.beginPath();
       ctx.strokeStyle = HAIRLINE;
-      ctx.moveTo(sepX - 8, cardTop + 26);
-      ctx.lineTo(sepX - 8, cardTop + cardH - 26);
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(sepX - 10, cardTop + 28);
+      ctx.lineTo(sepX - 10, cardTop + cardH - 28);
       ctx.stroke();
     }
   });
 
-  // MARCA — FERREIRA caligráfica en el interior derecho de la ficha
-  ctx.font = `58px ${brandFont()}`;
+  // Logotipo tipográfico Flive Design en el cuarto espacio de la ficha.
+  const brandCenter = cardX + cardW - brandW / 2 - 22;
+  ctx.font = `100px ${brandFont()}`;
   ctx.fillStyle = INK;
-  ctx.textAlign = "right";
-  ctx.fillText("FERREIRA", cardX + cardW - innerPad, cardTop + 84);
+  ctx.textAlign = "center";
+  ctx.fillText("Flive", brandCenter, cardTop + 126);
+  ctx.fillText("Design", brandCenter, cardTop + 214);
   ctx.textAlign = "left";
-  drawTracked(ctx, "Custom Studio", cardX + innerPad, cardTop + cardH - 30, {
-    size: 18,
-    tracking: 0.22,
-    color: MUTED,
-  });
 
-  // micro título de sesión arriba, centrado
-  const date = new Date().toLocaleDateString("es-PY", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-  drawTracked(ctx, `Diseño personalizado — ${date}`, W / 2, 44, {
+  drawTracked(ctx, "Custom Studio", cardX + innerPad, cardTop + cardH - 28, {
     size: 20,
     tracking: 0.22,
     color: MUTED,
-    align: "center",
   });
-  ctx.beginPath();
-  ctx.strokeStyle = HAIRLINE;
-  ctx.moveTo(pad, 60);
-  ctx.lineTo(W - pad, 60);
-  ctx.stroke();
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
