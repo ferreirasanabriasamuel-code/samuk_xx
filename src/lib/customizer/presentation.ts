@@ -46,6 +46,7 @@ export function garmentDisplayName(g: GarmentConfig): string {
   const map: Record<string, string> = {
     classic: "Clásica",
     oversized: "Oversize",
+    polo: "Polo",
     kids: "Kids",
   };
   return map[g.id] ?? g.name;
@@ -62,8 +63,8 @@ export function colorDisplayName(color: string): string {
 
 /** Nombre de archivo descriptivo: ferreira-diseno-clasica-M.png */
 export function presentationFileName(g: GarmentConfig, size: string): string {
-  const id =
-    g.id === "classic" ? "clasica" : g.id === "oversized" ? "oversize" : g.id;
+  const map: Record<string, string> = { classic: "clasica", oversized: "oversize", polo: "polo" };
+  const id = map[g.id] ?? g.id;
   return `ferreira-diseno-${id}-${size.toLowerCase()}.png`;
 }
 
