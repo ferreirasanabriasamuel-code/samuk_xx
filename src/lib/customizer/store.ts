@@ -146,9 +146,9 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
     if (prev.garment === id) return;
     pushHistoryEntry({ designs: snapDesigns(prev.designs) });
     const next = garments[id];
-    // Conservar los diseños existentes: las 4 superficies existen en ambos
-    // modelos; se re-encuadran dentro de las zonas del nuevo modelo.
-    const designs = prev.designs.map((d) => {
+    // Solo se conservan estampas de pecho y espalda. Las mangas ya no son
+    // superficies de estampado; también se limpian diseños de sesiones anteriores.
+    const designs = prev.designs.filter((d) => d.surface === "front" || d.surface === "back").map((d) => {
       const asset = prev.assets[d.assetId];
       if (!asset) return d;
       return constrain(next, d, asset);
@@ -170,6 +170,7 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
   },
 
   setActiveSurface(surface) {
+    if (surface !== "front" && surface !== "back") return;
     set({ activeSurface: surface });
   },
 
@@ -190,6 +191,7 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
     pushHistoryEntry({ designs: snapDesigns(prev.designs) });
     const g = garments[prev.garment];
     const surfaceId = surface ?? prev.activeSurface;
+    if (surfaceId !== "front" && surfaceId !== "back") return;
     const asset = prev.assets[assetId];
     if (!asset) return;
     const anchor = presetAnchor(g, surfaceId);
@@ -386,12 +388,13 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
 
   getSnapshot() {
     const s = get();
-    const usedAssets = new Set(s.designs.map((d) => d.assetId));
+    const printableDesigns = s.designs.filter((d) => d.surface === "front" || d.surface === "back");
+    const usedAssets = new Set(printableDesigns.map((d) => d.assetId));
     return {
       garment: s.garment,
       size: s.size,
       color: s.color,
-      designs: snapDesigns(s.designs),
+      designs: snapDesigns(printableDesigns),
       assets: Object.values(s.assets).filter((a) => usedAssets.has(a.id)),
       mode: s.mode,
       savedAt: Date.now(),
@@ -408,7 +411,7 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
     // Los datos antiguos (sin `format`) traen la escala relativa a la zona y
     // el eje U sin espejo: se migran al formato actual antes de restringir.
     const legacy = snap.format !== SNAPSHOT_FORMAT;
-    const designs = (snap.designs ?? []).map((d) => {
+    const designs = (snap.designs ?? []).filter((d) => d.surface === "front" || d.surface === "back").map((d) => {
       const migrated = legacy ? migrateDesign(g, d) : d;
       const asset = assets[d.assetId];
       if (!asset) return migrated;
