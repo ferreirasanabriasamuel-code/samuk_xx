@@ -28,7 +28,7 @@ export function Hero() {
             style={{ height: "clamp(2.9rem,9.1vw,9.1rem)" }}
             aria-hidden="true"
           />
-          <span className="u-display">{site.brandName}</span>
+          <span className="u-display">Flive Design</span>
         </h1>
 
         <p className="u-body mx-auto mt-8 max-w-md enter" style={{ animationDelay: "180ms" }}>
