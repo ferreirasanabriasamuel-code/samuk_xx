@@ -54,6 +54,7 @@ export const site = {
     },
     social: [
       { label: "Facebook", href: "https://www.facebook.com/share/1TUcSuVzhD/" },
+      { label: "Instagram", href: "https://www.instagram.com/flivedesign?lqvp=d3R2ano3MnJsd2kx" },
       { label: "WhatsApp principal", href: "https://wa.me/595991458776" },
       { label: "WhatsApp secundario", href: "https://wa.me/595981529595" },
     ],
