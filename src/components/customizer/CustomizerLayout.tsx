@@ -169,7 +169,7 @@ export default function CustomizerLayout(): React.JSX.Element {
           </p>
           <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
             <Logo className="h-[22px] w-auto" aria-hidden="true" />
-            <span>Diseñá tu <span className="u-brand">FLIVE</span></span>
+            <span>Diseñá tu <span className="u-brand">Flive</span></span>
           </h1>
           <p className="u-body mt-2 max-w-xl text-muted">
             Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
