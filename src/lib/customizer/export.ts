@@ -43,7 +43,7 @@ export async function exportProductionFiles(params: {
 }): Promise<ExportedFile[]> {
   const { garment, designs, assets, images, size, color } = params;
   const out: ExportedFile[] = [];
-  const surfaces: SurfaceId[] = ["front", "back", "sleeveL", "sleeveR"];
+  const surfaces: SurfaceId[] = ["front", "back"];
 
   for (const surface of surfaces) {
     const list = designsFor(designs, surface).filter((d) => d.visible);
@@ -106,7 +106,7 @@ export async function exportProductionFiles(params: {
     fecha: new Date().toISOString(),
     dpi: exportConfig.dpi,
     medidasFisicasProvisionales: exportConfig.physicalSizes[garment.id],
-    disenos: designs.map((d) => {
+    disenos: designs.filter((d) => d.surface === "front" || d.surface === "back").map((d) => {
       const a = assets[d.assetId];
       return {
         id: d.id,
