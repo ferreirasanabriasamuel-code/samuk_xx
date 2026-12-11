@@ -28,7 +28,7 @@ export const surfaceShort: Record<SurfaceId, string> = {
 };
 
 /** Orden de dibujado/exposición de las superficies en la interfaz. */
-export const surfaceOrder: SurfaceId[] = ["front", "back", "sleeveL", "sleeveR"];
+export const surfaceOrder: SurfaceId[] = ["front", "back"];
 
 /** Paleta de tela inicial (ampliable desde aquí). */
 export const fabricPalette: { name: string; hex: string }[] = [
