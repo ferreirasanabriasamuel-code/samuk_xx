@@ -12,9 +12,16 @@ import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const withBasePath = (href: string) =>
-  href.startsWith("/") && !href.startsWith("//") ? `${BASE_PATH}${href}` : href;
+// En producción GitHub Pages publica este repositorio bajo /samuk_xx.
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "/samuk_xx";
+const withBasePath = (href: string) => {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  // Evita duplicar el prefijo si el enlace ya lo contiene.
+  const path = href === BASE_PATH || href.startsWith(`${BASE_PATH}/`) || href.startsWith(`${BASE_PATH}#`)
+    ? href.slice(BASE_PATH.length) || "/"
+    : href;
+  return `${BASE_PATH}${path.startsWith("/") ? path : `/${path}`}`;
+};
 
 const NAV = [
   { label: "Catálogo", href: "#catalogo" },
