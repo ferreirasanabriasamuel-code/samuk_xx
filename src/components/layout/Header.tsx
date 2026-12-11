@@ -1,17 +1,9 @@
 "use client";
 
 /**
- * Cabecera: enlaces a la izquierda, LA MARCA al centro, utilidades a la
- * derecha. La marca sale de src/config/site.ts — cuando decidas el nombre,
- * cámbialo ahí y este header se actualiza solo.
- *
- * `nav` permite reutilizar la misma cabecera en páginas que no son la
- * tienda (p. ej. /personalizador, que necesita enlaces absolutos); el
- * comportamiento por defecto queda intacto para la página principal.
- *
- * Estructura pendiente de conectar:
- *   · el botón del carrito (hoy es solo el hueco con contador a 0)
- *   · los enlaces del menú apuntan a secciones de esta misma página
+ * Cabecera compartida por la tienda y el Custom Studio.
+ * Los enlaces absolutos incorporan el basePath de GitHub Pages para que
+ * el menú siga funcionando también desde /personalizador/.
  */
 
 import { useEffect, useState } from "react";
@@ -19,6 +11,10 @@ import { site } from "@/config/site";
 import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
+
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const withBasePath = (href: string) =>
+  href.startsWith("/") && !href.startsWith("//") ? `${BASE_PATH}${href}` : href;
 
 const NAV = [
   { label: "Catálogo", href: "#catalogo" },
@@ -30,7 +26,6 @@ const NAV = [
 export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Cerrar con Escape y bloquear el scroll del fondo con el menú abierto.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setMenuOpen(false);
@@ -50,16 +45,14 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
     <>
       <header className="sticky top-0 z-50 border-b border-hairline bg-canvas">
         <div className="wrap grid h-20 grid-cols-[1fr_auto_1fr] items-center">
-          {/* Izquierda: navegación */}
           <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
             {nav.map((item) => (
-              <a key={item.href} href={item.href} className="u-label link-draw px-3 py-2">
+              <a key={item.href} href={withBasePath(item.href)} className="u-label link-draw px-3 py-2">
                 {item.label}
               </a>
             ))}
           </nav>
 
-          {/* Botón de menú (solo móvil) */}
           <button
             type="button"
             className="grid size-11 place-items-center md:hidden"
@@ -71,19 +64,12 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
 
-          {/* Centro: LOCKUP — isotipo a la izquierda + FLIVE DESIGN
-              (Signature Brush mayúsculas; isotipo ~100% de las
-              mayúsculas, separación 0.32em) */}
-          <a href="#inicio" className="flex items-center justify-center gap-[0.32em] px-2">
+          <a href={withBasePath("/")} className="flex items-center justify-center gap-[0.32em] px-2">
             <Logo className="h-[20px] w-auto shrink-0" />
-            <span className="u-brand text-center text-[22px] leading-none">
-              Flive
-            </span>
+            <span className="u-brand text-center text-[22px] leading-none">Flive</span>
           </a>
 
-          {/* Derecha: utilidades */}
           <div className="flex items-center justify-end gap-2">
-            {/* HUECO del carrito — conecta aquí tu carrito real */}
             <button
               type="button"
               className="hidden items-center gap-2 border border-hairline px-4 py-[13px] transition-colors hover:border-ink sm:flex"
@@ -97,13 +83,12 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
         </div>
       </header>
 
-      {/* Menú móvil a pantalla completa */}
       <div id="menu-movil" className="mobile-menu md:hidden" hidden={!menuOpen}>
         <nav aria-label="Menú móvil" className="flex flex-col gap-2 pt-5">
           {nav.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={withBasePath(item.href)}
               className="border-b border-hairline py-5 text-3xl font-extrabold uppercase tracking-tight"
               onClick={() => setMenuOpen(false)}
             >
