@@ -55,7 +55,7 @@ export function CustomizationSummary(): React.JSX.Element {
     return () => clearTimeout(t);
   }, [viewSeq, designs]);
 
-  const perSurface = (["front", "back", "sleeveL", "sleeveR"] as const).map((s) => ({
+  const perSurface = (["front", "back"] as const).map((s) => ({
     surface: s,
     count: designs.filter((d) => d.surface === s && d.visible).length,
   }));
