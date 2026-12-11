@@ -27,6 +27,14 @@
    --font-script sigue poniéndola como respaldo. Misma nota de ruta:
    prefijo /samuk_xx fijo para que resuelva en GitHub Pages. */
 @font-face {
+  font-family: "Sprite Graffiti";
+  src: url("/samuk_xx/fonts/FliveDisplay.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Brittany Signature";
   src: url("/samuk_xx/fonts/BrittanySignature.woff2") format("woff2");
   font-weight: 400;
@@ -162,7 +170,7 @@ body {
    hero y el pie. El isotipo y el resto de las tipografías permanecen
    sin cambios. */
 .u-brand {
-  font-family: var(--font-script);
+  font-family: "Sprite Graffiti", cursive;
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
@@ -170,7 +178,7 @@ body {
 
 /* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
-  font-family: var(--font-script);
+  font-family: "Sprite Graffiti", cursive;
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
