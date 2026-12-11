@@ -151,7 +151,7 @@ export class SurfaceComposer {
     designs: DesignItem[],
     assets: Record<string, DesignAsset>,
   ): void {
-    const surfaces: SurfaceId[] = ["front", "back", "sleeveL", "sleeveR"];
+    const surfaces: SurfaceId[] = ["front", "back"];
     for (const s of surfaces) this.composeSurface(g, s, designs, assets);
   }
 
