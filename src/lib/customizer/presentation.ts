@@ -31,6 +31,7 @@ const MUTED = "#a3a3a3";
 const HAIRLINE = "#303030";
 const FONT_BODY = '"Archivo", "Helvetica Neue", Arial, sans-serif';
 const FONT_BRAND = '"Sprite Graffiti", cursive';
+const FONT_SCRIPT = '"Brittany Signature", cursive';
 
 /** Acento caligráfico de la marca, reemplazable en pruebas (inyectado). */
 let brandFontOverride: string | null = null;
@@ -145,13 +146,29 @@ export async function composePresentationImage(params: {
   // La lámina de presentación usa siempre la identidad oscura de Flive.
   ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, W, H);
-  await document.fonts.load(`86px ${brandFont()}`);
+  await Promise.all([
+    document.fonts.load(`86px ${brandFont()}`),
+    document.fonts.load(`30px ${FONT_SCRIPT}`),
+  ]);
 
   const pad = 46;
 
   /* ── encabezado de marca ─────────────────────────────────────────── */
-  drawTracked(ctx, "Diseñá tu", W / 2 - 120, 76, {
-    size: 26,
+  // El encabezado se mide como una sola composición para centrarlo
+  // ópticamente en el lienzo, sin depender de posiciones aproximadas.
+  const eyebrow = "DISEÑÁ TU";
+  const eyebrowSize = 26;
+  const eyebrowGap = eyebrowSize * 0.22;
+  ctx.font = `500 ${eyebrowSize}px ${FONT_BODY}`;
+  const eyebrowWidth =
+    [...eyebrow].reduce((sum, ch) => sum + ctx.measureText(ch).width, 0) +
+    eyebrowGap * (eyebrow.length - 1);
+  ctx.font = `86px ${brandFont()}`;
+  const logoWidth = ctx.measureText("FLIVE").width;
+  const headerGap = 24;
+  const headerStart = (W - eyebrowWidth - headerGap - logoWidth) / 2;
+  drawTracked(ctx, eyebrow, headerStart + eyebrowWidth, 76, {
+    size: eyebrowSize,
     tracking: 0.22,
     color: INK,
     align: "right",
@@ -159,7 +176,7 @@ export async function composePresentationImage(params: {
   ctx.font = `86px ${brandFont()}`;
   ctx.fillStyle = INK;
   ctx.textAlign = "left";
-  ctx.fillText("Flive", W / 2 - 95, 83);
+  ctx.fillText("Flive", headerStart + eyebrowWidth + headerGap, 83);
   ctx.beginPath();
   ctx.strokeStyle = HAIRLINE;
   ctx.lineWidth = 1;
@@ -253,7 +270,8 @@ export async function composePresentationImage(params: {
   });
 
   // Logotipo tipográfico Flive Design en el cuarto espacio de la ficha.
-  const brandCenter = cardX + cardW - brandW / 2 - 22;
+  // Desplazado hacia el centro de la ficha (zona marcada por el usuario).
+  const brandCenter = cardX + cardW - brandW / 2 - 284;
   ctx.font = `100px ${brandFont()}`;
   ctx.fillStyle = INK;
   ctx.textAlign = "center";
@@ -261,11 +279,10 @@ export async function composePresentationImage(params: {
   ctx.fillText("Design", brandCenter, cardTop + 214);
   ctx.textAlign = "left";
 
-  drawTracked(ctx, "Custom Studio", cardX + innerPad, cardTop + cardH - 28, {
-    size: 20,
-    tracking: 0.22,
-    color: MUTED,
-  });
+  ctx.font = `italic 30px ${FONT_SCRIPT}`;
+  ctx.fillStyle = MUTED;
+  ctx.textAlign = "left";
+  ctx.fillText("Custom Studio", cardX + innerPad, cardTop + cardH - 28);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
