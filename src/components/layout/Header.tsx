@@ -77,7 +77,7 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
           <a href="#inicio" className="flex items-center justify-center gap-[0.32em] px-2">
             <Logo className="h-[20px] w-auto shrink-0" />
             <span className="u-brand text-center text-[22px] leading-none">
-              Flive Design
+              Flive
             </span>
           </a>
 
