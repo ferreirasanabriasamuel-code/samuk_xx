@@ -38,10 +38,13 @@ export const polo: GarmentConfig = {
   landmarks: { torsoHalfWidth: 0.4481, neckY: 0.8432, hemY: -0.8914 },
   faceCounts: { outerFront: 5028, outerBack: 4340, sleeveL: 779, sleeveR: 819, interior: 7812 },
   surfaces: {
-    front: { zone: [0.175, 0.02, 0.825, 0.88] },
-    back: { zone: [0.175, 0.0, 0.825, 0.92] },
+    // bounds = límite FÍSICO verificado contra la malla: torso en
+    // u ∈ [0.175, 0.825]; mangas casi todo el espacio proyectado.
+    front: { zone: [0.175, 0.02, 0.825, 0.88], bounds: [0.175, 0.04, 0.825, 0.9] },
+    back: { zone: [0.175, 0.0, 0.825, 0.92], bounds: [0.175, 0.03, 0.825, 0.94] },
     sleeveL: {
       zone: [0.0, 0.0, 1.0, 1.0],
+      bounds: [0.02, 0.03, 0.98, 0.97],
       frame: {
         anchor: [-0.56546, 0.05613],
         aHat: [0.08632, 0.99627],
@@ -52,6 +55,7 @@ export const polo: GarmentConfig = {
     },
     sleeveR: {
       zone: [0.0, 0.0, 1.0, 1.0],
+      bounds: [0.02, 0.03, 0.98, 0.97],
       frame: {
         anchor: [0.57941, 0.05932],
         aHat: [-0.08289, 0.99656],

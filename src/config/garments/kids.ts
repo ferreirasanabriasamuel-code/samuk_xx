@@ -53,10 +53,13 @@ export const kids: GarmentConfig = {
   landmarks: { torsoHalfWidth: 0.3919, neckY: 0.5821, hemY: -0.6108 },
   faceCounts: { outerFront: 17398, outerBack: 20066, sleeveL: 1910, sleeveR: 1929, interior: 13699 },
   surfaces: {
-    front: { zone: [0.1839, 0.02, 0.8161, 0.86] },
-    back: { zone: [0.1839, 0.0, 0.8161, 0.92] },
+    // bounds = límite FÍSICO verificado contra la malla: torso en
+    // u ∈ [0.185, 0.815]; mangas casi todo el espacio proyectado.
+    front: { zone: [0.1839, 0.02, 0.8161, 0.86], bounds: [0.185, 0.04, 0.815, 0.92] },
+    back: { zone: [0.1839, 0.0, 0.8161, 0.92], bounds: [0.185, 0.03, 0.815, 0.93] },
     sleeveL: {
       zone: [0.0, 0.0, 1.0, 1.0],
+      bounds: [0.02, 0.03, 0.98, 0.97],
       frame: {
         anchor: [-0.47953, -0.02255],
         aHat: [0.04649, 0.99892],
@@ -67,6 +70,7 @@ export const kids: GarmentConfig = {
     },
     sleeveR: {
       zone: [0.0, 0.0, 1.0, 1.0],
+      bounds: [0.02, 0.03, 0.98, 0.97],
       frame: {
         anchor: [0.47936, -0.03475],
         aHat: [-0.04963, 0.99877],

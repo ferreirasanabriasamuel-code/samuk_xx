@@ -3,12 +3,21 @@
 /**
  * EDITOR 2D — espacio de trabajo por superficie.
  *
- * Muestra la zona de impresión real de la superficie activa en su aspecto
- * físico y permite colocar los diseños con mouse o gestos táctiles:
- * arrastrar, escalar (esquina, manteniendo proporción), rotar (asa
- * superior), pellizco con dos dedos (escala + rotación) y nudge con
- * teclado. Todo se escribe en el store único → el 3D se actualiza al
- * instante y el estado se restringe a la zona (constrain del store).
+ * El lienzo muestra el LÍMITE FÍSICO imprimible de la superficie activa
+ * (donde la malla tiene geometría real), en su aspecto físico verdadero:
+ * frente/espalda = torso completo; mangas = manga completa. La zona
+ * RECOMENDADA se dibuja dentro como guía punteada. Los diseños se restringen
+ * al límite físico (constrain del store) — no a la zona — así el área de
+ * edición nunca limita el tamaño real de la estampa.
+ *
+ * Manipulación con mouse o gestos táctiles: arrastrar, escalar (esquina,
+ * manteniendo proporción), rotar (asa superior), pellizco con dos dedos
+ * (escala + rotación) y nudge con teclado. Todo se escribe en el store
+ * único → el 3D se actualiza al instante.
+ *
+ * El tamaño del lienzo se adapta al espacio disponible con tope de altura
+ * (la prenda es más alta que ancha: sin tope, un lienzo de torso ocuparía
+ * toda la pantalla).
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,7 +26,7 @@ import type { DesignItem } from "@/types/customizer";
 import { garments, surfaceShort } from "@/config/garments";
 import { useStudio } from "@/lib/customizer/store";
 import { getComposer } from "@/lib/customizer/texture-composer";
-import { designSize, zonePhysicalAspect } from "@/lib/customizer/uv-mapping";
+import { boundsH, boundsPhysicalAspect, boundsW, designSize, insideZone, printBounds } from "@/lib/customizer/uv-mapping";
 
 type Handle = { kind: "rotate" } | { kind: "corner"; index: number };
 
@@ -32,8 +41,10 @@ interface Gesture {
   pointers: Map<number, { x: number; y: number }>;
 }
 
-const HANDLE_HIT = 14;
-const CORNER_LEN = 11;
+/** Radio de impacto de las asas: cómodo con el dedo (44px es el estándar
+ *  táctil; 16px de radio + el arrastre por esquina cercana funciona bien). */
+const HANDLE_HIT = 18;
+const CORNER_LEN = 13;
 
 export function Editor2D(): React.JSX.Element {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -58,29 +69,32 @@ export function Editor2D(): React.JSX.Element {
 
   const g = garments[garment];
   const zone = g.surfaces[activeSurface].zone;
-  const aspect = zonePhysicalAspect(g, activeSurface);
+  const bnd = printBounds(g, activeSurface);
+  const aspect = boundsPhysicalAspect(g, activeSurface);
   const composer = getComposer();
 
-  /* ── métricas del canvas ─────────────────────────────────────────── */
+  /* ── métricas del canvas (sobre el LÍMITE FÍSICO, no la zona) ─────── */
 
   const metrics = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const zw = zone[2] - zone[0];
-    const zh = zone[3] - zone[1];
+    const bw = boundsW(g, activeSurface);
+    const bh = boundsH(g, activeSurface);
     return {
       rect,
-      pxPerU: rect.width / zw,
-      pxPerV: rect.height / zh,
+      pxPerU: rect.width / bw,
+      pxPerV: rect.height / bh,
     };
-  }, [zone]);
+  }, [g, activeSurface]);
 
   const printToCanvas = useCallback(
     (u: number, v: number): { x: number; y: number } => {
-      return { x: (u - zone[0]) * (metrics()?.pxPerU ?? 0), y: (zone[3] - v) * (metrics()?.pxPerV ?? 0) };
+      const m = metrics();
+      if (!m) return { x: 0, y: 0 };
+      return { x: (u - bnd[0]) * m.pxPerU, y: (bnd[3] - v) * m.pxPerV };
     },
-    [metrics, zone],
+    [metrics, bnd],
   );
 
   const canvasToPrint = useCallback(
@@ -88,25 +102,39 @@ export function Editor2D(): React.JSX.Element {
       const m = metrics();
       if (!m) return { x: 0, y: 0 };
       return {
-        x: x / m.pxPerU + zone[0],
-        y: zone[3] - y / m.pxPerV,
+        x: x / m.pxPerU + bnd[0],
+        y: bnd[3] - y / m.pxPerV,
       };
     },
-    [metrics, zone],
+    [metrics, bnd],
   );
 
-  /* ── dimensionamiento responsive ─────────────────────────────────── */
+  /* ── dimensionamiento responsive con tope de altura ────────────────── */
 
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    const ro = new ResizeObserver(() => {
-      const w = wrap.clientWidth;
-      const h = Math.max(120, Math.round(w / aspect));
-      setDim({ w, h });
-    });
+    const compute = () => {
+      const mobile = window.matchMedia("(max-width: 1023px)").matches;
+      // tope de altura: el lienzo es la prenda entera (más alto que ancho);
+      // sin tope desplazaría todo lo demás fuera de la pantalla
+      const maxH = Math.min(Math.round(window.innerHeight * (mobile ? 0.5 : 0.62)), 660);
+      let w = wrap.clientWidth;
+      let h = Math.round(w / aspect);
+      if (h > maxH) {
+        h = maxH;
+        w = Math.round(h * aspect);
+      }
+      setDim({ w: Math.max(w, 60), h: Math.max(h, 60) });
+    };
+    const ro = new ResizeObserver(compute);
     ro.observe(wrap);
-    return () => ro.disconnect();
+    window.addEventListener("resize", compute);
+    compute();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", compute);
+    };
   }, [aspect]);
 
   /* ── dibujo ───────────────────────────────────────────────────────── */
@@ -124,6 +152,8 @@ export function Editor2D(): React.JSX.Element {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = dim.w;
     const H = dim.h;
+    const m = metrics();
+    if (!m) return;
 
     // fondo: color de tela actual (contexto real del diseño)
     ctx.fillStyle = fabricColor;
@@ -148,10 +178,23 @@ export function Editor2D(): React.JSX.Element {
     }
     ctx.restore();
 
-    // borde de la zona de impresión
+    // guía de la zona RECOMENDADA (punteada) dentro del área física
+    const zRect = {
+      x: (zone[0] - bnd[0]) * m.pxPerU,
+      y: (bnd[3] - zone[3]) * m.pxPerV,
+      w: (zone[2] - zone[0]) * m.pxPerU,
+      h: (zone[3] - zone[1]) * m.pxPerV,
+    };
     ctx.save();
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = "rgba(0,0,0,0.42)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(zRect.x, zRect.y, zRect.w, zRect.h);
+    ctx.restore();
+
+    // borde del límite físico (borde real de lo imprimible)
+    ctx.save();
+    ctx.strokeStyle = "rgba(0,0,0,0.55)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(1, 1, W - 2, H - 2);
     ctx.restore();
@@ -164,8 +207,6 @@ export function Editor2D(): React.JSX.Element {
       const asset = assets[d.assetId];
       const img = composer.image(d.assetId);
       if (!asset) continue;
-      const m = metrics();
-      if (!m) break;
       const { wu, hv } = designSize(g, activeSurface, d, asset);
       const wpx = wu * m.pxPerU;
       const hpx = hv * m.pxPerV;
@@ -210,13 +251,13 @@ export function Editor2D(): React.JSX.Element {
           }
           // asa de rotación: encima, línea + círculo. En zonas anchas y
           // bajas el asa se sujeta dentro del canvas para seguir accesible.
-          const ry = Math.max(-hpx / 2 - 22, -(H / 2) + 18);
+          const ry = Math.max(-hpx / 2 - 26, -(H / 2) + 20);
           ctx.beginPath();
           ctx.moveTo(0, -hpx / 2);
           ctx.lineTo(0, ry);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(0, ry - 7, 6.5, 0, Math.PI * 2);
+          ctx.arc(0, ry - 8, 8, 0, Math.PI * 2);
           ctx.fillStyle = "#ffffff";
           ctx.fill();
           ctx.stroke();
@@ -224,7 +265,7 @@ export function Editor2D(): React.JSX.Element {
       }
       ctx.restore();
     }
-  }, [dim, fabricColor, designs, assets, selectedId, activeSurface, g, composer, metrics, printToCanvas]);
+  }, [dim, fabricColor, designs, assets, selectedId, activeSurface, g, composer, metrics, printToCanvas, zone, bnd]);
 
   useEffect(() => {
     draw();
@@ -247,7 +288,6 @@ export function Editor2D(): React.JSX.Element {
 
   const designAt = useCallback(
     (px: number, py: number): DesignItem | null => {
-      void zone;
       const m = metrics();
       if (!m) return null;
       const list = designs
@@ -269,7 +309,7 @@ export function Editor2D(): React.JSX.Element {
       }
       return null;
     },
-    [designs, assets, activeSurface, g, metrics, printToCanvas, zone],
+    [designs, assets, activeSurface, g, metrics, printToCanvas],
   );
 
   const handleAt = useCallback(
@@ -288,7 +328,7 @@ export function Editor2D(): React.JSX.Element {
         [wpx / 2, -hpx / 2],
         [wpx / 2, hpx / 2],
         [-wpx / 2, hpx / 2],
-        [0, Math.max(-hpx / 2 - 29, -(m.rect.height / 2) + 18)],
+        [0, Math.max(-hpx / 2 - 34, -(m.rect.height / 2) + 20)],
       ];
       for (let i = 0; i < local.length; i++) {
         const [lx, ly] = local[i];
@@ -387,7 +427,7 @@ export function Editor2D(): React.JSX.Element {
       const ang = (Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180) / Math.PI;
       const scale = (gs.startDesign.scale * dist) / gs.startDist;
       const rotation = gs.startDesign.rotation - (ang - (gs.startAngle * 180) / Math.PI);
-      store.liveUpdateDesign(d.id, { scale: Math.max(0.04, scale), rotation });
+      store.liveUpdateDesign(d.id, { scale: Math.max(0.02, scale), rotation });
       return;
     }
 
@@ -404,7 +444,7 @@ export function Editor2D(): React.JSX.Element {
       const center = printToCanvas(d.x, d.y);
       const dist = Math.hypot(p.x - center.x, p.y - center.y);
       const scale = (gs.startDesign.scale * dist) / gs.startDist;
-      store.liveUpdateDesign(d.id, { scale: Math.max(0.04, scale) });
+      store.liveUpdateDesign(d.id, { scale: Math.max(0.02, scale) });
       return;
     }
 
@@ -478,16 +518,19 @@ export function Editor2D(): React.JSX.Element {
   };
 
   const selected = designs.find((d) => d.id === selectedId);
+  const selectedAsset = selected ? assets[selected.assetId] : null;
+  const outOfZone =
+    selected && selectedAsset ? !insideZone(g, selected.surface, selected, selectedAsset) : false;
 
   return (
     <div className="w-full">
       <div
         ref={wrapRef}
+        className="flex w-full justify-center outline-none focus-visible:ring-2 focus-visible:ring-ink"
         tabIndex={0}
         role="application"
-        aria-label={`Editor 2D — zona de ${surfaceShort[activeSurface]}`}
+        aria-label={`Editor 2D — superficie imprimible de ${surfaceShort[activeSurface]}`}
         onKeyDown={onKeyDown}
-        className="outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <canvas
           ref={canvasRef}
@@ -501,8 +544,9 @@ export function Editor2D(): React.JSX.Element {
       </div>
       <p className="u-micro mt-2 text-muted">
         {selected
-          ? `Diseño seleccionado — ${surfaceShort[selected.surface]} · ${Math.round(selected.scale * 100)}% de la zona · ${Math.round(selected.rotation)}°`
-          : "Tocá un diseño para seleccionarlo; arrastralo para moverlo."}
+          ? `${Math.round(selected.scale * 100)}% del área · ${Math.round(selected.rotation)}°` +
+            (outOfZone ? " · fuera de la zona recomendada" : "")
+          : "Tocá un diseño para seleccionarlo; arrastralo para moverlo. El punteado marca la zona recomendada."}
       </p>
     </div>
   );

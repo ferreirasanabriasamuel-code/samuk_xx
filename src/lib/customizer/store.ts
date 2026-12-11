@@ -20,16 +20,34 @@ import type {
   SurfaceId,
 } from "@/types/customizer";
 import { garments } from "@/config/garments";
-import { clampToZone, designSize, fitScale, presetAnchor, presetScale } from "./uv-mapping";
+import { clampToZone, designSize, fitScale, boundsW, flipU, presetAnchor, presetScale, printBounds, zoneW } from "./uv-mapping";
 
-/** Aplica las restricciones físicas de la zona: escala que cabe + posición dentro. */
+/** Escala mínima de un diseño (2% del ancho físico imprimible). */
+const MIN_SCALE = 0.02;
+
+/** Aplica las restricciones FÍSICAS del área imprimible: escala que cabe
+ *  dentro del límite real de la superficie + posición dentro. */
 function constrain(g: GarmentConfig, d: DesignItem, asset: DesignAsset): DesignItem {
   const kept = { ...d };
-  kept.scale = Math.max(0.04, Math.min(kept.scale, fitScale(g, kept.surface, kept, asset)));
+  kept.scale = Math.max(MIN_SCALE, Math.min(kept.scale, fitScale(g, kept.surface, kept, asset)));
   const pos = clampToZone(g, kept.surface, kept, asset);
   kept.x = pos.x;
   kept.y = pos.y;
   return kept;
+}
+
+/**
+ * Migra los datos de un diseño entre formatos de instantánea.
+ *
+ * Formato 1 (antiguo): `scale` relativo al ancho de la ZONA y eje U sin
+ * espejo. Formato 2: `scale` relativo al ancho FÍSICO (bounds) y U con el
+ * espejo corregido en espalda/manga izquierda (x se invierte y el ángulo
+ * cambia de signo, porque el espacio se refleja horizontalmente).
+ */
+function migrateDesign(g: GarmentConfig, d: DesignItem): DesignItem {
+  const oldBasis = zoneW(g, d.surface) / boundsW(g, d.surface);
+  if (!flipU(g, d.surface)) return { ...d, scale: d.scale * oldBasis };
+  return { ...d, scale: d.scale * oldBasis, x: 1 - d.x, rotation: -d.rotation };
 }
 
 interface HistoryEntry {
@@ -75,7 +93,7 @@ export interface CustomizerStore {
   setLocked(id: string, locked: boolean): void;
   reorder(id: string, dir: "up" | "down" | "top" | "bottom"): void;
   align(id: string, dir: "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom"): void;
-  centerInZone(id: string): void;
+  centerInSurface(id: string): void;
 
   undo(): void;
   redo(): void;
@@ -85,6 +103,9 @@ export interface CustomizerStore {
 }
 
 const HISTORY_MAX = 60;
+
+/** Formato actual de los datos de la instantánea (ver StudioSnapshot.format). */
+const SNAPSHOT_FORMAT = 2;
 
 function nextId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -320,26 +341,25 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
     const asset = d && prev.assets[d.assetId];
     if (!d || !asset) return;
     const g = garments[prev.garment];
-    const z = g.surfaces[d.surface].zone;
+    const b = printBounds(g, d.surface);
     const { wu, hv } = designSize(g, d.surface, d, asset);
     const patch: Partial<DesignItem> = {};
-    if (dir === "left") patch.x = z[0] + wu / 2;
-    if (dir === "hcenter") patch.x = (z[0] + z[2]) / 2;
-    if (dir === "right") patch.x = z[2] - wu / 2;
-    if (dir === "top") patch.y = z[3] - hv / 2;
-    if (dir === "vcenter") patch.y = (z[1] + z[3]) / 2;
-    if (dir === "bottom") patch.y = z[1] + hv / 2;
+    if (dir === "left") patch.x = b[0] + wu / 2;
+    if (dir === "hcenter") patch.x = (b[0] + b[2]) / 2;
+    if (dir === "right") patch.x = b[2] - wu / 2;
+    if (dir === "top") patch.y = b[3] - hv / 2;
+    if (dir === "vcenter") patch.y = (b[1] + b[3]) / 2;
+    if (dir === "bottom") patch.y = b[1] + hv / 2;
     get().updateDesign(id, patch);
   },
 
-  centerInZone(id) {
-    get().updateDesign(id, { x: 0, y: 0, rotation: 0 });
-    // centrar de verdad contra la zona del modelo actual
+  centerInSurface(id) {
     const prev = get();
     const d = prev.designs.find((x) => x.id === id);
     if (!d) return;
-    const anchor = presetAnchor(garments[prev.garment], d.surface);
-    get().liveUpdateDesign(id, { x: anchor.x, y: anchor.y });
+    const g = garments[prev.garment];
+    const b = printBounds(g, d.surface);
+    get().updateDesign(id, { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, rotation: 0 });
   },
 
   undo() {
@@ -375,6 +395,7 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
       assets: Object.values(s.assets).filter((a) => usedAssets.has(a.id)),
       mode: s.mode,
       savedAt: Date.now(),
+      format: SNAPSHOT_FORMAT,
     };
   },
 
@@ -384,10 +405,14 @@ export const useStudio = create<CustomizerStore>((set, get) => ({
     const g = garments[snap.garment] ?? garments.classic;
     const assets: Record<string, DesignAsset> = {};
     for (const a of snap.assets ?? []) assets[a.id] = a;
+    // Los datos antiguos (sin `format`) traen la escala relativa a la zona y
+    // el eje U sin espejo: se migran al formato actual antes de restringir.
+    const legacy = snap.format !== SNAPSHOT_FORMAT;
     const designs = (snap.designs ?? []).map((d) => {
+      const migrated = legacy ? migrateDesign(g, d) : d;
       const asset = assets[d.assetId];
-      if (!asset) return d;
-      return constrain(g, d, asset);
+      if (!asset) return migrated;
+      return constrain(g, migrated, asset);
     });
     const size = g.sizes.includes(snap.size) ? snap.size : g.sizes[Math.floor(g.sizes.length / 2)];
     set({

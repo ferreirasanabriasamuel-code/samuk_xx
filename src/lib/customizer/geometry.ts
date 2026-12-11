@@ -20,6 +20,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import type { GarmentConfig, SurfaceId } from "@/types/customizer";
 import { modelPath } from "@/config/garments";
 import { getComposer } from "./texture-composer";
+import { projectToPrintUv } from "./uv-mapping";
 
 export type RegionId = "outerFront" | "outerBack" | "sleeveL" | "sleeveR" | "interior";
 
@@ -226,23 +227,6 @@ function classifyFace(
   }
 }
 
-/** Proyecta un vértice (x,y) al espacio de impresión de una superficie. */
-function projectPrintUv(g: GarmentConfig, surface: SurfaceId, x: number, y: number): [number, number] {
-  if (surface === "front" || surface === "back") {
-    const { x0, x1, y0, y1 } = g.projection;
-    return [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)];
-  }
-  const f = g.surfaces[surface].frame;
-  if (!f) return [0, 0];
-  const rx = x - f.anchor[0];
-  const ry = y - f.anchor[1];
-  const s = rx * f.aHat[0] + ry * f.aHat[1];
-  const c = rx * f.cHat[0] + ry * f.cHat[1];
-  const cRange = Math.max(f.cRange[1] - f.cRange[0], 1e-6);
-  const sRange = Math.max(f.sRange[1] - f.sRange[0], 1e-6);
-  return [(c - f.cRange[0]) / cRange, (s - f.sRange[0]) / sRange];
-}
-
 const PRINT_UNIFORM = "ferPrintMap";
 
 /** Parchea un material estándar para muestrear el estampado sobre la tela. */
@@ -420,7 +404,7 @@ function buildKidsDirectRuntime(
         bucket.normal.push(normal.x, normal.y, normal.z);
         if (uvs) bucket.uv.push(uvs.getX(vertexIndex), uvs.getY(vertexIndex));
         else bucket.uv.push(0, 0);
-        const [u, v] = projectPrintUv(g, surface, point.x, point.y);
+        const [u, v] = projectToPrintUv(g, surface, point.x, point.y);
         bucket.printUv.push(u, v);
       }
     }
@@ -560,7 +544,7 @@ export async function buildGarmentRuntime(g: GarmentConfig, color: string): Prom
         uvs[v * 2] = uv[vi * 2];
         uvs[v * 2 + 1] = uv[vi * 2 + 1];
         if (print && surface) {
-          const [pu, pv] = projectPrintUv(g, surface, position[vi * 3], position[vi * 3 + 1]);
+          const [pu, pv] = projectToPrintUv(g, surface, position[vi * 3], position[vi * 3 + 1]);
           print[v * 2] = pu;
           print[v * 2 + 1] = pv;
         }

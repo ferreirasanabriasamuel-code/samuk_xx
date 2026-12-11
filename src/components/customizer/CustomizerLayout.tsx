@@ -211,23 +211,25 @@ export default function CustomizerLayout(): React.JSX.Element {
           ))}
         </div>
 
-        {/* ESCRITORIO: paneles laterales */}
+        {/* ESCRITORIO: paneles laterales — el editor 2D ocupa la columna
+            central (la más ancha): el lienzo de trabajo es la superficie
+            imprimible completa de la prenda, no un cuadro reducido. */}
         <div className="mt-6 hidden gap-6 lg:grid lg:grid-cols-[300px_minmax(0,1fr)_340px]">
           <div className="space-y-6">
             <ProductSelector />
             <UploadDesign />
           </div>
-          <div aria-hidden="true" />
-          <div className="space-y-6">
-            <div>
-              <p className="u-strong">Editor 2D</p>
-              <p className="u-micro mt-1 text-muted">
-                Zona real de impresión — cobertura validada {Math.round(coverage * 100)}%.
-              </p>
-              <div className="mt-3">
-                <Editor2D />
-              </div>
+          <div>
+            <p className="u-strong">Editor 2D</p>
+            <p className="u-micro mt-1 text-muted">
+              Superficie imprimible completa — cobertura validada {Math.round(coverage * 100)}%.
+              El punteado interior marca la zona recomendada.
+            </p>
+            <div className="mt-3">
+              <Editor2D />
             </div>
+          </div>
+          <div className="space-y-6">
             <DesignToolbar />
             <LayerPanel />
             <CustomizationSummary />
@@ -282,7 +284,8 @@ export default function CustomizerLayout(): React.JSX.Element {
                 <div className="mb-6 pr-20">
                   <p className="u-strong">Editor 2D</p>
                   <p className="u-micro mt-1 text-muted">
-                    Zona de impresión validada {Math.round(coverage * 100)}%.
+                    Superficie imprimible completa — cobertura validada {Math.round(coverage * 100)}%.
+                    El punteado marca la zona recomendada.
                   </p>
                   <div className="mt-3">
                     <Editor2D />

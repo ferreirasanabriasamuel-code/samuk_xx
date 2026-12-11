@@ -59,7 +59,7 @@ export function DesignToolbar(): React.JSX.Element {
       title="Herramientas"
       hint={
         d
-          ? `Diseño en ${surfaceShort[d.surface]} — ${Math.round(d.scale * 100)}% · ${Math.round(d.rotation)}°`
+          ? `Diseño en ${surfaceShort[d.surface]} — ${Math.round(d.scale * 100)}% del área · ${Math.round(d.rotation)}°`
           : "Sin diseño seleccionado."
       }
     >
@@ -123,11 +123,11 @@ export function DesignToolbar(): React.JSX.Element {
             </IconButton>
 
             {/* controles numéricos */}
-            <label className="u-micro flex items-center gap-1" aria-label="Escala en porcentaje de la zona">
+            <label className="u-micro flex items-center gap-1" aria-label="Escala en porcentaje del área imprimible">
               <span className="text-muted">%</span>
               <input
                 type="number"
-                min={4}
+                min={2}
                 max={100}
                 value={Math.round(d.scale * 100)}
                 onChange={(e) => useStudio.getState().updateDesign(d.id, { scale: Number(e.target.value) / 100 })}

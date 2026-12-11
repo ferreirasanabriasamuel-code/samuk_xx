@@ -31,10 +31,18 @@ export interface SleeveFrame {
   cRange: [number, number];
 }
 
-/** Configuración UV de una superficie: espacio de impresión y zona válida. */
+/** Configuración UV de una superficie: espacio de impresión y zonas válidas. */
 export interface SurfaceConfig {
-  /** Zona imprimible real (validada contra la malla: cobertura ≥ 89%). */
+  /** Zona recomendada de estampado (guía visible en el editor). */
   zone: PrintRect;
+  /**
+   * LÍMITE FÍSICO imprimible de la superficie [u0, v0, u1, v1]: la parte
+   * del espacio de impresión [0,1]² donde la malla tiene geometría real
+   * de esa región (verificado contra el GLB — scripts/inspect_print_space
+   * .mjs). Los diseños se restringen a este rect (no a la zona): es el
+   * borde técnico real, no un límite artificial de la interfaz.
+   */
+  bounds: PrintRect;
   /** Marco propio (solo mangas; frente/espalda usan la proyección global). */
   frame?: SleeveFrame;
 }
@@ -122,6 +130,13 @@ export interface StudioSnapshot {
   assets: DesignAsset[];
   mode: PlacementMode;
   savedAt: number;
+  /**
+   * Formato de los datos de escala/posición. 2 = escala relativa al ANCHO
+   * FÍSICO (bounds) de la superficie y espacio U con los espejos corregidos
+   * (espalda y manga izquierda). 1/undefined = formato antiguo (escala
+   * relativa a la zona y U sin espejo): loadSnapshot lo migra automáticamente.
+   */
+  format?: number;
 }
 
 /** Personalización guardada por nombre. */

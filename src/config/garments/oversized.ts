@@ -28,10 +28,13 @@ export const oversized: GarmentConfig = {
   landmarks: { torsoHalfWidth: 0.519, neckY: 0.4734, hemY: -0.9022 },
   faceCounts: { outerFront: 3336, outerBack: 2987, sleeveL: 860, sleeveR: 818, interior: 10697 },
   surfaces: {
-    front: { zone: [0.2258, 0.5155, 0.7742, 0.7355] },
-    back: { zone: [0.2254, 0.2304, 0.7746, 0.6904] },
+    // bounds = límite FÍSICO verificado contra la malla: torso en
+    // u ∈ [0.20, 0.80]; mangas casi todo el espacio proyectado.
+    front: { zone: [0.2258, 0.5155, 0.7742, 0.7355], bounds: [0.2, 0.04, 0.8, 0.93] },
+    back: { zone: [0.2254, 0.2304, 0.7746, 0.6904], bounds: [0.2, 0.02, 0.8, 0.95] },
     sleeveL: {
       zone: [0.32, 0.48, 0.68, 0.78],
+      bounds: [0.03, 0.05, 0.97, 0.95],
       frame: {
         anchor: [-0.68776, -0.26004],
         aHat: [0.14261, 0.98978],
@@ -42,6 +45,7 @@ export const oversized: GarmentConfig = {
     },
     sleeveR: {
       zone: [0.32, 0.48, 0.68, 0.78],
+      bounds: [0.03, 0.05, 0.97, 0.95],
       frame: {
         anchor: [0.68437, -0.26016],
         aHat: [-0.13359, 0.99104],

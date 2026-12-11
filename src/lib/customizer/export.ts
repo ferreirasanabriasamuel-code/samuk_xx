@@ -51,20 +51,23 @@ export async function exportProductionFiles(params: {
     const phys = exportConfig.physicalSizes[garment.id][surface];
     const dpi = exportConfig.dpi;
     const zone = garment.surfaces[surface].zone;
+    const bounds = garment.surfaces[surface].bounds ?? zone;
     const zoneWu = zone[2] - zone[0];
-    const zoneHv = zone[3] - zone[1];
     // px del ANCHO de la zona según el tamaño físico (redondeado a píxel)
     const zonePxW = Math.max(64, Math.round((phys.w * dpi) / 2.54));
     // el espacio de impresión completo es proporcional: 1 unidad u = zonePxW/zoneWu
     const canvasSize = Math.round(zonePxW / zoneWu);
-    const zonePxH = Math.round(canvasSize * zoneHv);
+    // el área exportada es el LÍMITE FÍSICO imprimible (bounds): los diseños
+    // pueden exceder la zona recomendada y no deben recortarse
+    const boundsPxW = Math.round(canvasSize * (bounds[2] - bounds[0]));
+    const boundsPxH = Math.round(canvasSize * (bounds[3] - bounds[1]));
 
     const canvas = document.createElement("canvas");
-    canvas.width = zonePxW;
-    canvas.height = zonePxH;
+    canvas.width = boundsPxW;
+    canvas.height = boundsPxH;
     const ctx = canvas.getContext("2d");
     if (!ctx) continue;
-    // recorte del canvas completo: solo la zona, a resolución de producción
+    // recorte del canvas completo: área física, a resolución de producción
     const full = document.createElement("canvas");
     full.width = canvasSize;
     full.height = canvasSize;
@@ -73,14 +76,14 @@ export async function exportProductionFiles(params: {
     drawSurface(fctx, garment, surface, designs, assets, images, { canvasSize });
     ctx.drawImage(
       full,
-      zone[0] * canvasSize,
-      (1 - zone[3]) * canvasSize,
-      zonePxW,
-      zonePxH,
+      bounds[0] * canvasSize,
+      (1 - bounds[3]) * canvasSize,
+      boundsPxW,
+      boundsPxH,
       0,
       0,
-      zonePxW,
-      zonePxH,
+      boundsPxW,
+      boundsPxH,
     );
 
     const blob = await canvasToBlob(canvas);
@@ -89,8 +92,8 @@ export async function exportProductionFiles(params: {
       name: `flive-${garment.id}-${label}-${size.toLowerCase()}.png`,
       blob,
       surface,
-      width: zonePxW,
-      height: zonePxH,
+      width: boundsPxW,
+      height: boundsPxH,
     });
   }
 
@@ -111,7 +114,7 @@ export async function exportProductionFiles(params: {
         superficie: surfaceLabels[d.surface],
         pxOriginales: a ? `${a.width}x${a.height}` : "?",
         centroUv: [Number(d.x.toFixed(4)), Number(d.y.toFixed(4))],
-        escalaZona: Number(d.scale.toFixed(4)),
+        escalaArea: Number(d.scale.toFixed(4)),
         rotacionGrados: Number(d.rotation.toFixed(2)),
         capa: d.order,
         visible: d.visible,

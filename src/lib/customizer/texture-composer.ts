@@ -16,13 +16,13 @@
 import * as THREE from "three";
 import type { DesignAsset, DesignItem, GarmentConfig, SurfaceId } from "@/types/customizer";
 import { designsFor } from "./store";
-import { FULL_PRINT_SIZE, surfaceAspectK, zoneW } from "./uv-mapping";
+import { surfaceAspectK, boundsW } from "./uv-mapping";
 
 const SURFACE_SIZE: Record<SurfaceId, number> = {
-  front: FULL_PRINT_SIZE,
-  back: FULL_PRINT_SIZE,
-  sleeveL: 512,
-  sleeveR: 512,
+  front: 2048,
+  back: 2048,
+  sleeveL: 1024,
+  sleeveR: 1024,
 };
 
 export interface DrawOptions {
@@ -46,7 +46,7 @@ export function drawSurface(
 ): void {
   const { canvasSize } = opts;
   const k = surfaceAspectK(g, surface);
-  const zw = zoneW(g, surface);
+  const bw = boundsW(g, surface);
   ctx.clearRect(0, 0, canvasSize, canvasSize);
   const list = designsFor(designs, surface).filter((d) => d.visible);
   for (const d of list) {
@@ -55,7 +55,8 @@ export function drawSurface(
     if (!asset || !img) continue;
     const cx = d.x * canvasSize;
     const cy = (1 - d.y) * canvasSize;
-    const w = d.scale * zw * canvasSize;
+    // scale = fracción del ANCHO FÍSICO imprimible (no de la zona)
+    const w = d.scale * bw * canvasSize;
     const h = w * (asset.height / asset.width) * k;
     if (w < 0.5 || h < 0.5) continue;
     ctx.save();

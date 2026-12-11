@@ -28,10 +28,15 @@ export const classic: GarmentConfig = {
   landmarks: { torsoHalfWidth: 0.5013, neckY: 0.4773, hemY: -0.9163 },
   faceCounts: { outerFront: 3186, outerBack: 2854, sleeveL: 847, sleeveR: 864, interior: 11689 },
   surfaces: {
-    front: { zone: [0.2358, 0.5186, 0.7642, 0.7386] },
-    back: { zone: [0.2426, 0.2327, 0.7574, 0.6927] },
+    // bounds = límite FÍSICO verificado contra la malla (cobertura de
+    // geometría ≥30% por celda): el torso frontal/espalda existe en
+    // u ∈ [0.20, 0.80] (xThreshold 0.5199 sobre la proyección) y v casi
+    // todo el alto. La zona queda como guía recomendada dentro.
+    front: { zone: [0.2358, 0.5186, 0.7642, 0.7386], bounds: [0.2, 0.03, 0.8, 0.94] },
+    back: { zone: [0.2426, 0.2327, 0.7574, 0.6927], bounds: [0.2, 0.02, 0.8, 0.96] },
     sleeveL: {
       zone: [0.24, 0.45, 0.76, 0.82],
+      bounds: [0.03, 0.04, 0.97, 0.96],
       frame: {
         anchor: [-0.69516, 0.07668],
         aHat: [0.19509, 0.98079],
@@ -42,6 +47,7 @@ export const classic: GarmentConfig = {
     },
     sleeveR: {
       zone: [0.24, 0.45, 0.76, 0.82],
+      bounds: [0.03, 0.04, 0.97, 0.96],
       frame: {
         anchor: [0.69787, 0.0797],
         aHat: [-0.19416, 0.98097],
