@@ -271,7 +271,7 @@ export async function composePresentationImage(params: {
 
   // Logotipo tipográfico Flive Design en el cuarto espacio de la ficha.
   // Desplazado hacia el centro de la ficha (zona marcada por el usuario).
-  const brandCenter = cardX + cardW - brandW / 2 - 284;
+  const brandCenter = cardX + cardW - brandW / 2 - 230;
   ctx.font = `100px ${brandFont()}`;
   ctx.fillStyle = INK;
   ctx.textAlign = "center";
