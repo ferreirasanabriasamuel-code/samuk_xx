@@ -157,6 +157,7 @@ export default function CustomizerLayout(): React.JSX.Element {
           { label: "Tienda", href: "/" },
           { label: "Catálogo", href: "/#catalogo" },
           { label: "Personalizador", href: "/personalizador/" },
+          { label: "Contacto", href: "/#contacto" },
         ]}
       />
 
