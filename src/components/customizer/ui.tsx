@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * ÁTOMOS UI del estudio — comparten el lenguaje visual de FERREIRA:
+ * ÁTOMOS UI del estudio — comparten el lenguaje visual de Ambere:
  * tokens canvas/ink/hairline/packshot, tipografías u-label/u-strong,
  * botones rectos (sin radios) y estados accesibles (aria-pressed).
  */

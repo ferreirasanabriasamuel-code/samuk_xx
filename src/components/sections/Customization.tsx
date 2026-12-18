@@ -31,7 +31,7 @@ export function Customization() {
         </ol>
 
         <div className="mt-16 flex justify-center">
-          {/* El apartado real de personalización: FERREIRA CUSTOM STUDIO */}
+          {/* El apartado real de personalización: AMBERE CUSTOM STUDIO */}
           <Link href="/personalizador/" className="btn btn-primary">
             {site.customization.cta}
           </Link>
