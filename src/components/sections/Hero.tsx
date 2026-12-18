@@ -5,7 +5,7 @@
  */
 
 import { site } from "@/config/site";
-import { Logo } from "@/components/ui/Logo";
+import { AmbereLogo } from "@/components/ui/AmbereLogo";
 
 export function Hero() {
   return (
@@ -23,7 +23,7 @@ export function Hero() {
             proporción del lockup del header: el símbolo mide ~100%
             de las mayúsculas de FERREIRA (0.83em de la caja de texto) */}
         <h1 className="enter mt-8 flex items-center justify-center" style={{ animationDelay: "90ms" }}>
-          <Logo
+          <AmbereLogo
             className="w-auto shrink-0"
             style={{ height: "clamp(8rem,20vw,14rem)" }}
           />
