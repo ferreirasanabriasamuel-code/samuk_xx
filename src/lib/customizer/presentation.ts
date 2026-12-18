@@ -133,7 +133,11 @@ export async function composePresentationImage(params: {
   color: string;
 }): Promise<Blob> {
   const { front, back, garment, size, color } = params;
-  const [imgFront, imgBack, brandLogo] = await Promise.all([\n    loadImg(front),\n    loadImg(back),\n    loadImg("/samuk_xx/brand/ambere-dark.svg"),\n  ]);
+  const [imgFront, imgBack, brandLogo] = await Promise.all([
+    loadImg(front),
+    loadImg(back),
+    loadImg("/samuk_xx/brand/ambere-dark.svg"),
+  ]);
 
   const W = 1920;
   const H = 1280;
