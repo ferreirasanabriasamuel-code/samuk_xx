@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { site } from "@/config/site";
 import { BagIcon, CloseIcon, MenuIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Logo } from "@/components/ui/Logo";
+import { AmbereLogo } from "@/components/ui/AmbereLogo";
 
 // En producción GitHub Pages publica este repositorio bajo /samuk_xx.
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "/samuk_xx";
@@ -72,7 +72,7 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
           </button>
 
           <a href={withBasePath("/")} className="flex items-center justify-center px-2" aria-label="Ambere, inicio">
-            <Logo className="h-[42px] w-auto shrink-0" />
+            <AmbereLogo className="h-[42px] w-auto shrink-0" />
           </a>
 
           <div className="flex items-center justify-end gap-2">
