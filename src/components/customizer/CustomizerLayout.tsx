@@ -23,7 +23,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Logo } from "@/components/ui/Logo";
+import { AmbereLogo } from "@/components/ui/AmbereLogo";
 import { site } from "@/config/site";
 import { useStudio } from "@/lib/customizer/store";
 import { getComposer } from "@/lib/customizer/texture-composer";
@@ -169,7 +169,7 @@ export default function CustomizerLayout(): React.JSX.Element {
           </p>
           <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
             <span>Diseñá tu</span>
-            <Logo className="h-[38px] w-auto" aria-hidden="true" />
+            <AmbereLogo className="h-[38px] w-auto" aria-hidden="true" />
           </h1>
           <p className="u-body mt-2 max-w-xl text-muted">
             Elegí modelo, talle y color, subí tus PNG y colocálos sobre la
