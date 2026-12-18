@@ -63,11 +63,12 @@ export function captureProductShot(side: "front" | "back", px: number): string |
   if (!gl || !scene) return null;
   const g = garments[useStudio.getState().garment];
   const [w, h] = g.bounds.size;
+  const centerY = (g.bounds.min[1] + g.bounds.max[1]) / 2;
   const fov = 30 * (Math.PI / 180);
   const dist = (Math.max(h, w * 0.72) / 2 / Math.tan(fov / 2)) * 1.28;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  cam.position.set(0, 0.08, side === "front" ? dist : -dist);
-  cam.lookAt(0, 0, 0);
+  cam.position.set(0, centerY + 0.08, side === "front" ? dist : -dist);
+  cam.lookAt(0, centerY, 0);
   cam.updateProjectionMatrix();
   const prevRatio = gl.getPixelRatio();
   const prevSize = gl.getSize(new THREE.Vector2());
@@ -176,6 +177,7 @@ function CameraRig(): React.JSX.Element {
   useEffect(() => {
     const g = garments[garment];
     const [w, h] = g.bounds.size;
+    const centerY = (g.bounds.min[1] + g.bounds.max[1]) / 2;
     const fov = 30 * (Math.PI / 180);
     const dist = (Math.max(h, w * 0.72) / 2 / Math.tan(fov / 2)) * 1.28;
     const neckY = g.landmarks.neckY;
@@ -183,12 +185,12 @@ function CameraRig(): React.JSX.Element {
     let target: THREE.Vector3;
     switch (view) {
       case "front":
-        pos = new THREE.Vector3(0, 0.08, dist);
-        target = new THREE.Vector3(0, 0, 0);
+        pos = new THREE.Vector3(0, centerY + 0.08, dist);
+        target = new THREE.Vector3(0, centerY, 0);
         break;
       case "back":
-        pos = new THREE.Vector3(0, 0.08, -dist);
-        target = new THREE.Vector3(0, 0, 0);
+        pos = new THREE.Vector3(0, centerY + 0.08, -dist);
+        target = new THREE.Vector3(0, centerY, 0);
         break;
       case "neck":
         // detalle del cuello: plano cercano sobre el canesú, mirando el ribete
@@ -197,8 +199,8 @@ function CameraRig(): React.JSX.Element {
         break;
       default:
         // libre: encuadre de presentación 3/4
-        pos = new THREE.Vector3(dist * 0.42, 0.3, dist * 0.96);
-        target = new THREE.Vector3(0, 0, 0);
+        pos = new THREE.Vector3(dist * 0.42, centerY + 0.3, dist * 0.96);
+        target = new THREE.Vector3(0, centerY, 0);
     }
     anim.current = { active: true, pos, target };
   }, [view, viewSeq, garment]);
@@ -254,6 +256,25 @@ function StudioLights(): React.JSX.Element {
   );
 }
 
+/* ── Sombra de contacto: se apoya en el bajo real de cada prenda ───── */
+
+function GarmentGroundShadow(): React.JSX.Element {
+  const garment = useStudio((s) => s.garment);
+  const groundY = garments[garment].bounds.min[1] - 0.015;
+  return (
+    <ContactShadows
+      position={[0, groundY, 0]}
+      opacity={0.38}
+      scale={7}
+      blur={2.7}
+      far={2.2}
+      resolution={512}
+      frames={Infinity}
+      color="#1a1a1a"
+    />
+  );
+}
+
 /* ── Visor completo ─────────────────────────────────────────────────── */
 
 export function Viewer3D(): React.JSX.Element {
@@ -268,16 +289,7 @@ export function Viewer3D(): React.JSX.Element {
       <StudioLights />
       <GarmentModel />
       <CameraRig />
-      <ContactShadows
-        position={[0, -1.14, 0]}
-        opacity={0.38}
-        scale={7}
-        blur={2.7}
-        far={2.2}
-        resolution={512}
-        frames={Infinity}
-        color="#1a1a1a"
-      />
+      <GarmentGroundShadow />
     </Canvas>
   );
 }
