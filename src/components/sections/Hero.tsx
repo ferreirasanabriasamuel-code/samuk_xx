@@ -22,13 +22,11 @@ export function Hero() {
         {/* EL NOMBRE DE LA MARCA — isotipo a la izquierda, misma
             proporción del lockup del header: el símbolo mide ~100%
             de las mayúsculas de FERREIRA (0.83em de la caja de texto) */}
-        <h1 className="enter mt-8 flex items-center justify-center gap-[0.32em]" style={{ animationDelay: "90ms" }}>
+        <h1 className="enter mt-8 flex items-center justify-center" style={{ animationDelay: "90ms" }}>
           <Logo
             className="w-auto shrink-0"
-            style={{ height: "clamp(2.9rem,9.1vw,9.1rem)" }}
-            aria-hidden="true"
+            style={{ height: "clamp(8rem,20vw,14rem)" }}
           />
-          <span className="u-display">Flive Design</span>
         </h1>
 
         <p className="u-body mx-auto mt-8 max-w-md enter" style={{ animationDelay: "180ms" }}>
