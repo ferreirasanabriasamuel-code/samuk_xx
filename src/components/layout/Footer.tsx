@@ -86,11 +86,8 @@ export function Footer() {
           proporción del lockup del header y del hero (~100% de las
           mayúsculas de Signature Brush) */}
       <div className="border-t border-hairline">
-        <div className="wrap flex items-center justify-center gap-[0.32em] py-[clamp(2.5rem,6vw,4rem)]">
-          <Logo className="w-auto shrink-0" style={{ height: "clamp(2.9rem,9.1vw,9.1rem)" }} aria-hidden="true" />
-          <p className="u-display">
-            {site.brandName}
-          </p>
+        <div className="wrap flex items-center justify-center py-[clamp(2.5rem,6vw,4rem)]">
+          <Logo className="w-auto shrink-0" style={{ height: "clamp(8rem,18vw,12rem)" }} aria-hidden="true" />
         </div>
       </div>
 
