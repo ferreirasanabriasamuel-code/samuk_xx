@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LAYOUT DEL ESTUDIO — FERREIRA CUSTOM STUDIO.
+ * LAYOUT DEL ESTUDIO — AMBERE CUSTOM STUDIO.
  *
  * Acceso directo: /personalizador abre el editor completo (sin pantalla
  * intermedia). Composición de escritorio: herramientas a la izquierda,
@@ -23,8 +23,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { AmbereLogo } from "@/components/ui/AmbereLogo";
-import { site } from "@/config/site";
+import { AmbereMark } from "@/components/ui/AmbereMark";
 import { useStudio } from "@/lib/customizer/store";
 import { getComposer } from "@/lib/customizer/texture-composer";
 import { loadDraft, saveDraft } from "@/lib/customizer/storage";
@@ -169,7 +168,7 @@ export default function CustomizerLayout(): React.JSX.Element {
           </p>
           <h1 className="u-strong u-strong-title mt-2 flex items-center gap-3">
             <span>Diseñá tu</span>
-            <AmbereLogo className="h-[38px] w-auto" aria-hidden="true" />
+            <AmbereMark className="h-[38px] w-auto" aria-hidden="true" />
           </h1>
           <p className="u-body mt-2 max-w-xl text-muted">
             Elegí modelo, talle y color, subí tus PNG y colocálos sobre la

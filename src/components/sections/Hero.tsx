@@ -19,13 +19,15 @@ export function Hero() {
           {site.hero.eyebrow}
         </p>
 
-        {/* EL NOMBRE DE LA MARCA — isotipo a la izquierda, misma
-            proporción del lockup del header: el símbolo mide ~100%
-            de las mayúsculas de FERREIRA (0.83em de la caja de texto) */}
+        {/* EL LOGOTIPO COMPLETO DE AMBERE — lagartija + texto, tal cual
+            los PNG originales de la marca. La variante cambia sola con
+            el tema (claro: con sombra · oscuro: plana). Es el ÚNICO
+            lugar del sitio donde aparece el lockup completo: el resto
+            de secciones lleva solo la lagartija (AmbereMark). */}
         <h1 className="enter mt-8 flex items-center justify-center" style={{ animationDelay: "90ms" }}>
           <AmbereLogo
             className="w-auto shrink-0"
-            style={{ height: "clamp(8rem,20vw,14rem)" }}
+            style={{ height: "clamp(9rem,22vw,15rem)" }}
           />
         </h1>
 

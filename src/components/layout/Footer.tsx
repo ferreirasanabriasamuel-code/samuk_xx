@@ -7,7 +7,7 @@
  */
 
 import { site } from "@/config/site";
-import { AmbereLogo } from "@/components/ui/AmbereLogo";
+import { AmbereMark } from "@/components/ui/AmbereMark";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -82,12 +82,11 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Cierre: la marca en grande — isotipo a la izquierda, la misma
-          proporción del lockup del header y del hero (~100% de las
-          mayúsculas de Signature Brush) */}
+      {/* Cierre: la marca en grande — solo la lagartija (el logotipo
+          completo con texto queda reservado a la portada) */}
       <div className="border-t border-hairline">
         <div className="wrap flex items-center justify-center py-[clamp(2.5rem,6vw,4rem)]">
-          <AmbereLogo className="w-auto shrink-0" style={{ height: "clamp(8rem,18vw,12rem)" }} aria-hidden="true" />
+          <AmbereMark className="w-auto shrink-0" style={{ height: "clamp(4.5rem,11vw,6.5rem)" }} aria-hidden="true" />
         </div>
       </div>
 
