@@ -10,7 +10,7 @@ export function AmbereLogo({
 }: {
   className?: string;
   style?: React.CSSProperties;
-  "aria-hidden"?: boolean;
+  "aria-hidden"?: boolean | "true" | "false";
 }) {
   return (
     <picture
