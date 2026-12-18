@@ -3,7 +3,7 @@
  */
 
 export const site = {
-  brandName: "Flive",
+  brandName: "Ambere",
   claim: "Camisetas personalizadas, hechas por encargo",
   hero: {
     eyebrow: "Catálogo de Referencia",
