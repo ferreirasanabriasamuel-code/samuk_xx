@@ -9,10 +9,11 @@
  * rotación tal como están en el editor) sobre fondo limpio, más una
  * ficha de producto con los datos (MODELO · COLOR · TALLA · MARCA).
  *
- * La estética replica la identidad de la tienda: lienzo claro, tinta
- * negra, líneas finas (--hairline), tipografía de catálogo en mayúsculas
- * con tracking (Archivo, la pila del sitio) y la tipografía gráfica de marca
- * (Sprite Graffiti) para AMBERE. La prenda es la protagonista.
+ * La estética replica la identidad de la tienda: lienzo oscuro, tinta
+ * blanca, líneas finas (--hairline), tipografía de catálogo en mayúsculas
+ * con tracking (Archivo, la pila del sitio) y la marca AMBERE con sus PNG
+ * ORIGINALES (lagartija en el encabezado, logotipo completo en la ficha —
+ * sin redibujos ni fuentes sustitutas). La prenda es la protagonista.
  *
  * El JSON de producción sigue existiendo internamente (export.ts);
  * al cliente solo se le entrega esta imagen como referencia visual.
@@ -30,17 +31,10 @@ const INK = "#ffffff";
 const MUTED = "#a3a3a3";
 const HAIRLINE = "#303030";
 const FONT_BODY = '"Archivo", "Helvetica Neue", Arial, sans-serif';
-const FONT_BRAND = '"Sprite Graffiti", cursive';
 const FONT_SCRIPT = '"Brittany Signature", cursive';
 
-/** Acento caligráfico de la marca, reemplazable en pruebas (inyectado). */
-let brandFontOverride: string | null = null;
-export function setBrandFontOverride(css: string | null): void {
-  brandFontOverride = css;
-}
-function brandFont(): string {
-  return brandFontOverride ?? FONT_BRAND;
-}
+/** Recursos de marca de Ambere — PNG originales, sin redibujar. */
+const BRAND_BASE = process.env.NEXT_PUBLIC_BASE_PATH || "/samuk_xx";
 
 /** NOMBRE COMERCIAL del modelo para la ficha. */
 export function garmentDisplayName(g: GarmentConfig): string {
@@ -62,7 +56,7 @@ export function colorDisplayName(color: string): string {
   return color.toUpperCase();
 }
 
-/** Nombre de archivo descriptivo: ferreira-diseno-clasica-M.png */
+/** Nombre de archivo descriptivo: ambere-diseno-clasica-m.png */
 export function presentationFileName(g: GarmentConfig, size: string): string {
   const map: Record<string, string> = { classic: "clasica", oversized: "oversize", polo: "polo" };
   const id = map[g.id] ?? g.id;
@@ -133,10 +127,13 @@ export async function composePresentationImage(params: {
   color: string;
 }): Promise<Blob> {
   const { front, back, garment, size, color } = params;
-  const [imgFront, imgBack, brandLogo] = await Promise.all([
+  // La lámina se compone sobre fondo oscuro (#080808): variantes OSCURAS
+  // de la marca (verde plano, sin sombra) para máximo contraste.
+  const [imgFront, imgBack, markImg, logoImg] = await Promise.all([
     loadImg(front),
     loadImg(back),
-    loadImg("/samuk_xx/brand/ambere-dark.svg"),
+    loadImg(`${BRAND_BASE}/brand/ambere-lagartija-oscuro.png`),
+    loadImg(`${BRAND_BASE}/brand/ambere-logo-oscuro.png`),
   ]);
 
   const W = 1920;
@@ -150,16 +147,14 @@ export async function composePresentationImage(params: {
   // La lámina de presentación usa siempre la identidad oscura de Ambere.
   ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, W, H);
-  await Promise.all([
-    document.fonts.load(`86px ${brandFont()}`),
-    document.fonts.load(`30px ${FONT_SCRIPT}`),
-  ]);
+  await document.fonts.load(`30px ${FONT_SCRIPT}`);
 
   const pad = 46;
 
   /* ── encabezado de marca ─────────────────────────────────────────── */
-  // El encabezado se mide como una sola composición para centrarlo
-  // ópticamente en el lienzo, sin depender de posiciones aproximadas.
+  // «DISEÑÁ TU» + la lagartija de Ambere (PNG original), igual que la
+  // cabecera del estudio. El conjunto se mide como una sola composición
+  // para centrarlo ópticamente en el lienzo.
   const eyebrow = "DISEÑÁ TU";
   const eyebrowSize = 26;
   const eyebrowGap = eyebrowSize * 0.22;
@@ -167,20 +162,19 @@ export async function composePresentationImage(params: {
   const eyebrowWidth =
     [...eyebrow].reduce((sum, ch) => sum + ctx.measureText(ch).width, 0) +
     eyebrowGap * (eyebrow.length - 1);
-  ctx.font = `86px ${brandFont()}`;
-  const logoWidth = ctx.measureText("AMBERE").width;
+  const markH = 62;
+  const markW = (markImg.width / markImg.height) * markH;
   const headerGap = 24;
-  const headerStart = (W - eyebrowWidth - headerGap - logoWidth) / 2;
+  const headerStart = (W - eyebrowWidth - headerGap - markW) / 2;
   drawTracked(ctx, eyebrow, headerStart + eyebrowWidth, 76, {
     size: eyebrowSize,
     tracking: 0.22,
     color: INK,
     align: "right",
   });
-  ctx.font = `86px ${brandFont()}`;
-  ctx.fillStyle = INK;
-  ctx.textAlign = "left";
-  ctx.fillText("Ambere", headerStart + eyebrowWidth + headerGap, 83);
+  // Centrada ópticamente con las mayúsculas del texto (línea media).
+  const markY = 76 - eyebrowSize * 0.36 - markH / 2;
+  ctx.drawImage(markImg, headerStart + eyebrowWidth + headerGap, markY, markW, markH);
   ctx.beginPath();
   ctx.strokeStyle = HAIRLINE;
   ctx.lineWidth = 1;
@@ -273,15 +267,14 @@ export async function composePresentationImage(params: {
     }
   });
 
-  // Logotipo tipográfico Ambere Design en el cuarto espacio de la ficha.
-  // Desplazado hacia el centro de la ficha (zona marcada por el usuario).
+  // Logotipo COMPLETO de Ambere (PNG original, variante oscura: lagartija
+  // + texto con su tipografía real) en el cuarto espacio de la ficha.
+  // Desplazado hacia el centro de la ficha (zona marcada por el usuario),
+  // como el wordmark anterior.
   const brandCenter = cardX + cardW - brandW / 2 - 230;
-  ctx.font = `100px ${brandFont()}`;
-  ctx.fillStyle = INK;
-  ctx.textAlign = "center";
-  ctx.fillText("Ambere", brandCenter, cardTop + 126);
-  ctx.fillText("Design", brandCenter, cardTop + 214);
-  ctx.textAlign = "left";
+  const brandH = 188;
+  const brandWpx = (logoImg.width / logoImg.height) * brandH;
+  ctx.drawImage(logoImg, brandCenter - brandWpx / 2, cardTop + 44, brandWpx, brandH);
 
   ctx.font = `italic 30px ${FONT_SCRIPT}`;
   ctx.fillStyle = MUTED;
