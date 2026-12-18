@@ -89,7 +89,7 @@ export async function exportProductionFiles(params: {
     const blob = await canvasToBlob(canvas);
     const label = surfaceLabels[surface].toLowerCase().replace(/\s+/g, "-");
     out.push({
-      name: `flive-${garment.id}-${label}-${size.toLowerCase()}.png`,
+      name: `ambere-${garment.id}-${label}-${size.toLowerCase()}.png`,
       blob,
       surface,
       width: boundsPxW,
@@ -99,7 +99,7 @@ export async function exportProductionFiles(params: {
 
   // manifiesto de la personalización (para el flujo de pedido / carrito)
   const manifest = {
-    marca: "FLIVE CUSTOM STUDIO",
+    marca: "AMBERE",
     prenda: garment.name,
     talle: size,
     colorTela: color,
@@ -123,7 +123,7 @@ export async function exportProductionFiles(params: {
   };
   const mblob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
   out.push({
-    name: `flive-${garment.id}-manifiesto-${size.toLowerCase()}.json`,
+    name: `ambere-${garment.id}-manifiesto-${size.toLowerCase()}.json`,
     blob: mblob,
     surface: "front",
     width: 0,
