@@ -71,9 +71,8 @@ export function Header({ nav = NAV }: { nav?: { label: string; href: string }[] 
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
 
-          <a href={withBasePath("/")} className="flex items-center justify-center gap-[0.32em] px-2">
-            <Logo className="h-[20px] w-auto shrink-0" />
-            <span className="u-brand text-center text-[22px] leading-none">Flive</span>
+          <a href={withBasePath("/")} className="flex items-center justify-center px-2" aria-label="Ambere, inicio">
+            <Logo className="h-[42px] w-auto shrink-0" />
           </a>
 
           <div className="flex items-center justify-end gap-2">
