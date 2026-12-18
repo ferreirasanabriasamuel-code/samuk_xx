@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LÁMINA DE PRESENTACIÓN DEL DISEÑO — FLIVE DESIGN.
+ * LÁMINA DE PRESENTACIÓN DEL DISEÑO — AMBERE.
  *
  * Compone una única imagen PNG con la referencia visual del diseño del
  * cliente: vista frontal y trasera de la MISMA personalización (capturas
@@ -12,7 +12,7 @@
  * La estética replica la identidad de la tienda: lienzo claro, tinta
  * negra, líneas finas (--hairline), tipografía de catálogo en mayúsculas
  * con tracking (Archivo, la pila del sitio) y la tipografía gráfica de marca
- * (Sprite Graffiti) para FLIVE DESIGN. La prenda es la protagonista.
+ * (Sprite Graffiti) para AMBERE. La prenda es la protagonista.
  *
  * El JSON de producción sigue existiendo internamente (export.ts);
  * al cliente solo se le entrega esta imagen como referencia visual.
@@ -66,7 +66,7 @@ export function colorDisplayName(color: string): string {
 export function presentationFileName(g: GarmentConfig, size: string): string {
   const map: Record<string, string> = { classic: "clasica", oversized: "oversize", polo: "polo" };
   const id = map[g.id] ?? g.id;
-  return `flive-diseno-${id}-${size.toLowerCase()}.png`;
+  return `ambere-diseno-${id}-${size.toLowerCase()}.png`;
 }
 
 /** Captura del renderer a resolución de lámina (reexport auxiliar). */
@@ -133,7 +133,7 @@ export async function composePresentationImage(params: {
   color: string;
 }): Promise<Blob> {
   const { front, back, garment, size, color } = params;
-  const [imgFront, imgBack] = await Promise.all([loadImg(front), loadImg(back)]);
+  const [imgFront, imgBack, brandLogo] = await Promise.all([\n    loadImg(front),\n    loadImg(back),\n    loadImg("/samuk_xx/brand/ambere-dark.svg"),\n  ]);
 
   const W = 1920;
   const H = 1280;
@@ -143,7 +143,7 @@ export async function composePresentationImage(params: {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No se pudo crear el lienzo");
 
-  // La lámina de presentación usa siempre la identidad oscura de Flive.
+  // La lámina de presentación usa siempre la identidad oscura de Ambere.
   ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, W, H);
   await Promise.all([
@@ -164,7 +164,7 @@ export async function composePresentationImage(params: {
     [...eyebrow].reduce((sum, ch) => sum + ctx.measureText(ch).width, 0) +
     eyebrowGap * (eyebrow.length - 1);
   ctx.font = `86px ${brandFont()}`;
-  const logoWidth = ctx.measureText("FLIVE").width;
+  const logoWidth = ctx.measureText("AMBERE").width;
   const headerGap = 24;
   const headerStart = (W - eyebrowWidth - headerGap - logoWidth) / 2;
   drawTracked(ctx, eyebrow, headerStart + eyebrowWidth, 76, {
@@ -176,7 +176,7 @@ export async function composePresentationImage(params: {
   ctx.font = `86px ${brandFont()}`;
   ctx.fillStyle = INK;
   ctx.textAlign = "left";
-  ctx.fillText("Flive", headerStart + eyebrowWidth + headerGap, 83);
+  ctx.fillText("Ambere", headerStart + eyebrowWidth + headerGap, 83);
   ctx.beginPath();
   ctx.strokeStyle = HAIRLINE;
   ctx.lineWidth = 1;
@@ -269,13 +269,13 @@ export async function composePresentationImage(params: {
     }
   });
 
-  // Logotipo tipográfico Flive Design en el cuarto espacio de la ficha.
+  // Logotipo tipográfico Ambere Design en el cuarto espacio de la ficha.
   // Desplazado hacia el centro de la ficha (zona marcada por el usuario).
   const brandCenter = cardX + cardW - brandW / 2 - 230;
   ctx.font = `100px ${brandFont()}`;
   ctx.fillStyle = INK;
   ctx.textAlign = "center";
-  ctx.fillText("Flive", brandCenter, cardTop + 126);
+  ctx.fillText("Ambere", brandCenter, cardTop + 126);
   ctx.fillText("Design", brandCenter, cardTop + 214);
   ctx.textAlign = "left";
 
