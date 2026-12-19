@@ -29,9 +29,9 @@ export function AmbereLogo({
   const alt = ariaHidden ? "" : "Ambere";
   return (
     <picture className={`logo inline-block overflow-visible ${className}`} style={style}>
-      {/* 279×416 — logo completo, modo claro */}
+      {/* 787×438 — logotipo completo, modo claro */}
       <img
-        src={`${BRAND_BASE}/brand/ambere-logo-claro.png`}
+        src={`${BRAND_BASE}/brand/ambere-lagartija-claro.png`}
         alt={alt}
         aria-hidden={ariaHidden}
         width={279}
@@ -40,9 +40,9 @@ export function AmbereLogo({
         decoding="async"
         className="block h-full w-auto max-w-full object-contain dark:hidden"
       />
-      {/* 278×417 — logo completo, modo oscuro */}
+      {/* 780×433 — logotipo completo, modo oscuro */}
       <img
-        src={`${BRAND_BASE}/brand/ambere-logo-oscuro.png`}
+        src={`${BRAND_BASE}/brand/ambere-lagartija-oscuro.png`}
         alt={alt}
         aria-hidden={ariaHidden}
         width={278}
