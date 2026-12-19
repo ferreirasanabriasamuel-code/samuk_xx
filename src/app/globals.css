@@ -171,6 +171,7 @@ body {
    hero y el pie. El isotipo y el resto de las tipografías permanecen
    sin cambios. */
 .u-brand {
+  color: var(--ambere-green);
   font-family: "Sprite Graffiti", cursive;
   font-weight: 400;
   text-transform: none;
@@ -179,6 +180,7 @@ body {
 
 /* Momento tipográfico: el nombre de la marca, enorme. */
 .u-display {
+  color: var(--ambere-green);
   font-family: "Sprite Graffiti", cursive;
   font-weight: 400;
   text-transform: none;
@@ -205,6 +207,7 @@ body {
    Se usa en la ceja del hero, en el título de Personalización, en las
    frases alternas de la cinta y en el «tuyo» del manifiesto. */
 .u-script {
+  color: var(--ambere-green);
   font-family: var(--font-script);
   font-weight: 400;
   text-transform: none;
@@ -326,9 +329,9 @@ header .logo .lg-cut {
   place-items: center;
   width: 56px;
   height: 56px;
-  background: var(--ink);
-  color: var(--canvas);
-  border: 1px solid var(--ink);
+  background: var(--ambere-green);
+  color: #101010;
+  border: 1px solid var(--ambere-green);
   border-radius: 16px; /* cuadrado con bordes redondeados */
   cursor: pointer;
   transition: transform 0.18s ease;
@@ -476,6 +479,7 @@ header .logo .lg-cut {
 /* Las frases alternas de la cinta van en el acento script — caligrafía
    de verdad, no cursiva sintética. */
 .marquee-script {
+  color: var(--ambere-green);
   font-family: var(--font-script);
   font-size: 20px;
   line-height: 26px;
