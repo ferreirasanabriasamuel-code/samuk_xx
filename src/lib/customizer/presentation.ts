@@ -29,6 +29,7 @@ const SHOT_PX = 900;
    la lámina es un artefacto de marca sobre fondo claro, como el packshot. */
 const INK = "#ffffff";
 const MUTED = "#a3a3a3";
+const AMBERE_GREEN = "#90E353";
 const HAIRLINE = "#303030";
 const FONT_BODY = '"Archivo", "Helvetica Neue", Arial, sans-serif';
 const FONT_SCRIPT = '"Brittany Signature", cursive';
@@ -277,7 +278,7 @@ export async function composePresentationImage(params: {
   ctx.drawImage(logoImg, brandCenter - brandWpx / 2, cardTop + 44, brandWpx, brandH);
 
   ctx.font = `italic 30px ${FONT_SCRIPT}`;
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = AMBERE_GREEN;
   ctx.textAlign = "left";
   ctx.fillText("Custom Studio", cardX + innerPad, cardTop + cardH - 28);
 
