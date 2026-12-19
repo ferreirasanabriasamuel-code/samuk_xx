@@ -28,9 +28,9 @@ export function AmbereMark({
   const alt = ariaHidden ? "" : "Ambere";
   return (
     <picture className={`logo inline-block overflow-visible ${className}`} style={style}>
-      {/* 787×438 — lagartija, modo claro */}
+      {/* 279×416 — lagartija, modo claro */}
       <img
-        src={`${BRAND_BASE}/brand/ambere-lagartija-claro.png`}
+        src={`${BRAND_BASE}/brand/ambere-logo-claro.png`}
         alt={alt}
         aria-hidden={ariaHidden}
         width={787}
@@ -39,9 +39,9 @@ export function AmbereMark({
         decoding="async"
         className="block h-full w-auto max-w-full object-contain dark:hidden"
       />
-      {/* 780×433 — lagartija, modo oscuro */}
+      {/* 278×417 — lagartija, modo oscuro */}
       <img
-        src={`${BRAND_BASE}/brand/ambere-lagartija-oscuro.png`}
+        src={`${BRAND_BASE}/brand/ambere-logo-oscuro.png`}
         alt={alt}
         aria-hidden={ariaHidden}
         width={780}
