@@ -56,7 +56,7 @@
   --hairline: #e4e4e2; /* líneas finas             */
   /* Verde de acción para COMPRAR: mismo valor en claro y oscuro,
      único color extra del sitio (ver .btn-buy en la ficha). */
-  --buy: #008751;
+  --ambere-green: #90E353;\n  --buy: #008751;
   --buy-strong: #00713f;
   /* Acento caligráfico del sitio: «Brittany Signature» ya está
      self-hosteada en public/fonts/ (con su @font-face arriba), y
