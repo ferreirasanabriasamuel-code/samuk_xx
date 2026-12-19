@@ -132,8 +132,8 @@ export async function composePresentationImage(params: {
   const [imgFront, imgBack, markImg, logoImg] = await Promise.all([
     loadImg(front),
     loadImg(back),
-    loadImg(`${BRAND_BASE}/brand/ambere-lagartija-oscuro.png`),
     loadImg(`${BRAND_BASE}/brand/ambere-logo-oscuro.png`),
+    loadImg(`${BRAND_BASE}/brand/ambere-lagartija-oscuro.png`),
   ]);
 
   const W = 1920;
