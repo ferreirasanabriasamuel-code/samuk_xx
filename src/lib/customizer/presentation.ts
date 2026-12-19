@@ -280,7 +280,7 @@ export async function composePresentationImage(params: {
   ctx.font = `italic 30px ${FONT_SCRIPT}`;
   ctx.fillStyle = AMBERE_GREEN;
   ctx.textAlign = "left";
-  ctx.fillText("Custom Studio", cardX + innerPad, cardTop + cardH - 28);
+  ctx.fillText("Custom Studio", cardX + innerPad, cardTop + cardH - 66);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
