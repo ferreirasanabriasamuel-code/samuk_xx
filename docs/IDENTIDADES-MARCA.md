@@ -8,17 +8,14 @@ identidad visible en la aplicación.
 
 ### Recursos gráficos
 
-Los cuatro PNG **originales** de la marca, sin redibujar, vectorizar ni
-convertir a SVG. La versión de uso de cada archivo es un recorte *lossless*
-del margen 100 % transparente (ningún píxel del dibujo se altera); los
-originales sin tocar quedan en `public/brand/originales/`.
+Los cuatro PNG de marca se conservan sin redibujar, vectorizar ni convertir a SVG. Los nombres históricos de los dos pares de archivos de uso quedaron intercambiados respecto de su contenido: por eso los componentes apuntan deliberadamente a los archivos según su contenido real. Los originales sin tocar quedan en `public/brand/originales/`.
 
 | Archivo (uso) | Original (byte a byte) | Contenido | Tema |
 | --- | --- | --- | --- |
-| `public/brand/ambere-logo-claro.png` (279×416) | `originales/ambere-logo-completo-claro.png` (315×448) | Logotipo completo: lagartija + «Ambere» | Claro (verde con sombra) |
-| `public/brand/ambere-logo-oscuro.png` (278×417) | `originales/ambere-logo-completo-oscuro.png` (310×457) | Logotipo completo: lagartija + «Ambere» | Oscuro (verde plano) |
-| `public/brand/ambere-lagartija-claro.png` (787×438) | `originales/ambere-lagartija-claro-original.png` (1080×1080) | Lagartija sola | Claro (verde con sombra) |
-| `public/brand/ambere-lagartija-oscuro.png` (780×433) | `originales/ambere-lagartija-oscuro-original.png` (1080×1080) | Lagartija sola | Oscuro (verde plano) |
+| `public/brand/ambere-logo-claro.png` (279×416) | `originales/ambere-lagartija-claro-original.png` | Lagartija sola | Claro (verde con sombra) |
+| `public/brand/ambere-logo-oscuro.png` (278×417) | `originales/ambere-lagartija-oscuro-original.png` | Lagartija sola | Oscuro (verde plano) |
+| `public/brand/ambere-lagartija-claro.png` (787×438) | `originales/ambere-logo-completo-claro.png` | Logotipo completo: lagartija + «Ambere» | Claro (verde con sombra) |
+| `public/brand/ambere-lagartija-oscuro.png` (780×433) | `originales/ambere-logo-completo-oscuro.png` | Logotipo completo: lagartija + «Ambere» | Oscuro (verde plano) |
 
 Identidad de la marca:
 
